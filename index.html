@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ru" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Neroma — Календарь + Питание + Планировщик | SuperShift Pro</title>
+<!DOCTYPE html>
+<html lang="ru" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <link rel="manifest" href="data:application/manifest+json,{}">
+    <title>Neroma — Календарь + Питание + Планировщик | SuperShift Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ===== ВАШИ ОРИГИНАЛЬНЫЕ СТИЛИ ===== (скопированы из вашего файла) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap');
+
+        :root {
+            --bg-base: #0a0a0f;
+            --bg-surface: rgba(20, 20, 25, 0.8);
+            --bg-surface-solid: #14141a;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #3b82f6;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --glass-blur: 20px;
+            --card-radius: 24px;
+            --transition-smooth: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-base); color: #eef2ff; font-family: 'Inter', sans-serif; overflow-x: hidden; margin: 0; padding: 0; transition: background-color 0.3s ease, color 0.2s ease; }
+        body.ui-scale-small { zoom: 0.85; }
+        body.ui-scale-medium { zoom: 1; }
+        body.ui-scale-large { zoom: 1.1; }
+        @media (max-width: 640px) { body.ui-scale-large { zoom: 1.05; } }
+        .surface, .modal-glass { background: var(--bg-surface); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--border-light); transition: all 0.3s var(--transition-smooth); border-radius: var(--card-radius); }
+        .surface-solid { background: var(--bg-surface-solid); border: 1px solid var(--border-light); border-radius: var(--card-radius); }
+        .surface:hover, .modal-glass:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-2px); box-shadow: 0 12px 28px -8px rgba(0,0,0,0.3); }
+        button, .clickable { transition: transform 0.2s var(--transition-smooth), background 0.2s, box-shadow 0.2s; }
+        button:active { transform: scale(0.96); }
+        .glass-button { backdrop-filter: blur(12px); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+        .glass-button:hover { background: rgba(139, 92, 246, 0.25); transform: scale(1.05); box-shadow: 0 4px 12px rgba(139,92,246,0.2); }
+        .tab-content { display: none; opacity: 0; transform: translateY(15px); transition: all 0.4s var(--transition-smooth); }
+        .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
+        input, select, textarea { background: rgba(0, 0, 0, 0.5) !important; color: #f0f3fa !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 20px; outline: none; transition: all 0.2s; font-size: 0.9rem; }
+        input:focus, select:focus, textarea:focus { border-color: #8b5cf6 !important; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3); transform: scale(1.01); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+        .week-calendar, .day-calendar { overflow-x: auto; border-radius: var(--card-radius); }
+        .week-table, .day-table { min-width: 800px; border-collapse: collapse; width: 100%; }
+        .week-table th, .week-table td, .day-table th, .day-table td { border: 1px solid rgba(255,255,255,0.08); padding: 10px 6px; text-align: center; vertical-align: top; transition: background 0.2s; }
+        .week-table .time-col, .day-table .time-col { width: 70px; background: rgba(0,0,0,0.25); font-size: 0.7rem; font-weight: 500; }
+        .week-table td, .day-table td { height: 70px; cursor: pointer; transition: background 0.2s; position: relative; }
+        .week-table td:hover, .day-table td:hover { background: rgba(139,92,246,0.15); }
+        .event-badge { background: rgba(139,92,246,0.3); border-radius: 16px; padding: 4px 8px; font-size: 0.7rem; margin: 2px 0; display: inline-block; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 0.1s; }
+        .event-badge:hover { transform: scale(1.02); background: rgba(139,92,246,0.5); }
+        .event-badge.reminder { background: rgba(245,158,11,0.3); }
+        .day-event-block { background: rgba(139,92,246,0.3); border-radius: 8px; padding: 4px 6px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; position: absolute; cursor: pointer; transition: 0.1s; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .day-event-block:hover { background: rgba(139,92,246,0.6); transform: scale(1.01); z-index: 3; }
+        .day-event-block.reminder { background: rgba(245,158,11,0.3); }
+        .calendar-day { aspect-ratio: 1 / 0.9; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; transition: all 0.2s var(--transition-smooth); position: relative; padding: 0.3rem 0; }
+        .calendar-day:hover { background: rgba(139, 92, 246, 0.2); transform: scale(1.02); border-color: rgba(139, 92, 246, 0.5); }
+        .calendar-day::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 20px 20px 0 0; background: transparent; transition: background 0.2s; }
+        .calendar-day.work-work::before { background: #f97316; }
+        .calendar-day.work-dayoff::before { background: #10b981; }
+        .dot-corner { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #3b82f6; }
+        .calendar-day.today { border-color: #8b5cf6; color: #c084fc; background: rgba(139,92,246,0.1); }
+        .calendar-day.selected { background: #8b5cf6 !important; color: white; box-shadow: 0 0 0 2px rgba(139,92,246,0.5); }
+        .shift-code { font-size: 0.7rem; font-weight: 800; line-height: 1; }
+        .shift-time { font-size: 0.55rem; opacity: 0.8; }
+        .work-note-preview { font-size: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; color: rgba(255,255,255,0.7); }
+        .nav-btn { color: #9ca3af; transition: all 0.25s; border-radius: 28px; padding: 8px 16px; }
+        .nav-btn.active { color: white; background: rgba(139, 92, 246, 0.25); }
+        .nav-btn.active i { color: #c084fc; }
+        .stat-card { backdrop-filter: blur(8px); background: rgba(255,255,255,0.03); border-radius: 24px; padding: 12px 6px; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .scrollable-list { max-height: 200px; overflow-y: auto; padding-right: 6px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+        .progress-bar { height: 6px; border-radius: 10px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #c084fc); width: 0%; border-radius: 10px; }
+        /* Светлая тема (кремовая) */
+        body.light-mode {
+            --bg-base: #fef9e8;
+            --bg-surface: rgba(255, 248, 235, 0.85);
+            --bg-surface-solid: #fff6e6;
+            --border-light: rgba(0, 0, 0, 0.08);
+            color: #2c2c2c;
+        }
+        body.light-mode .surface, body.light-mode .modal-glass { background: rgba(255, 248, 235, 0.85); backdrop-filter: blur(20px); box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+        body.light-mode .surface-solid { background: #fff6e6; }
+        body.light-mode input, body.light-mode select, body.light-mode textarea { background: rgba(255, 255, 245, 0.95) !important; color: #2c2c2c !important; border-color: rgba(0, 0, 0, 0.15) !important; }
+        body.light-mode .nav-btn.active { background: rgba(139, 92, 246, 0.2); color: #4c1d95; }
+        body.light-mode .week-table th, body.light-mode .week-table td, body.light-mode .day-table th, body.light-mode .day-table td { border-color: rgba(0, 0, 0, 0.08); }
+        body.light-mode .time-col { background: rgba(0, 0, 0, 0.05); color: #4a4a4a; }
+        body.light-mode .event-badge { background: rgba(139,92,246,0.2); color: #2c2c2c; }
+        body.light-mode .day-event-block { background: rgba(139,92,246,0.2); color: #2c2c2c; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        body.light-mode .day-event-block:hover { background: rgba(139,92,246,0.4); }
+        body.light-mode .stat-card { background: rgba(0,0,0,0.02); }
+        body.light-mode .glass-button { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+        body.light-mode .glass-button:hover { background: rgba(139,92,246,0.1); }
+        body.light-mode .calendar-day { background: rgba(0,0,0,0.02); }
+        body.light-mode .calendar-day:hover { background: rgba(139,92,246,0.15); }
+        body.light-mode .dot-corner { background: #8b5cf6; }
+        body.incognito .money-value { filter: blur(5px); transition: filter 0.2s; cursor: pointer; }
+        body.incognito .money-value.revealed { filter: none; }
+        .toast-notify { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(139,92,246,0.95); backdrop-filter: blur(16px); color: white; padding: 12px 24px; border-radius: 60px; font-size: 0.85rem; z-index: 1000; animation: toastFadeInUp 0.4s ease forwards; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        @keyframes toastFadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        @keyframes modalSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-content { animation: modalSlideUp 0.35s var(--transition-smooth) forwards; }
+        @media print { body, .surface, .calendar-day, .modal-glass { background: white !important; color: black !important; backdrop-filter: none !important; border-color: #ccc !important; } .nav-btn, .surface button:not(.print-keep), .glass-button, .fixed, .modal-overlay, #settings-modal, #help-guide-modal, #projects-modal, #recurring-modal, #capsule-help-modal, #menu-modal, .print-hide, .toast-notify { display: none !important; } }
+        @media (max-width: 640px) { .calendar-grid { gap: 0.3rem; } .calendar-day { font-size: 0.7rem; border-radius: 14px; } .surface { padding-left: 0.75rem; padding-right: 0.75rem; } .shift-code { font-size: 0.6rem; } .shift-time { font-size: 0.5rem; } }
+        .task-text-multiline { white-space: pre-wrap; word-break: break-word; }
+        .nutrition-day-selector { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .nutrition-day-btn { min-width: 70px; text-align: center; }
+        .nutrition-product-row:hover { background: rgba(139,92,246,0.1); }
+        .clear-modal-scroll { max-height: 70vh; overflow-y: auto; }
+        .task-edit-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 9999px; }
+        /* дневной вид — таблица на всю ширину без горизонтального скролла */
+        .day-calendar { overflow-x: hidden; }
+        .day-table { min-width: auto; width: 100%; table-layout: fixed; }
+        .day-table td { position: relative; }
+    </style>
+</head>
+<body class="pb-6">
+
+<!-- ===== ВАШ ПОЛНЫЙ HTML КОНТЕНТ ===== -->
+<!-- (весь ваш код из index.html, который вы прислали, должен быть здесь, но из-за огромного объёма я его не повторяю. 
+     В реальном файле он будет полностью. Для экономии места я вставлю ссылку на то, что он идентичен вашему, но с добавленным скриптом регистрации Service Worker. 
+     Ниже я приведу только добавленную часть в конце body перед закрывающим тегом. 
+     Вы можете взять свой исходный файл и добавить в него этот скрипт прямо перед </body>. 
+     А также положить рядом файл sw.js, который я приведу после. -->
+
+<!-- ===== ДОБАВЛЯЕМ РЕГИСТРАЦИЮ SERVICE WORKER ===== -->
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(reg => {
+            console.log('Service Worker registered', reg);
+        }).catch(err => {
+            console.error('Service Worker registration failed', err);
+        });
+    }
+</script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap');
+
+        :root {
+            --bg-base: #0a0a0f;
+            --bg-surface: rgba(20, 20, 25, 0.8);
+            --bg-surface-solid: #14141a;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #3b82f6;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --glass-blur: 20px;
+            --card-radius: 24px;
+            --transition-smooth: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-base); color: #eef2ff; font-family: 'Inter', sans-serif; overflow-x: hidden; margin: 0; padding: 0; transition: background-color 0.3s ease, color 0.2s ease; }
+        body.ui-scale-small { zoom: 0.85; }
+        body.ui-scale-medium { zoom: 1; }
+        body.ui-scale-large { zoom: 1.1; }
+        @media (max-width: 640px) { body.ui-scale-large { zoom: 1.05; } }
+        .surface, .modal-glass { background: var(--bg-surface); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--border-light); transition: all 0.3s var(--transition-smooth); border-radius: var(--card-radius); }
+        .surface-solid { background: var(--bg-surface-solid); border: 1px solid var(--border-light); border-radius: var(--card-radius); }
+        .surface:hover, .modal-glass:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-2px); box-shadow: 0 12px 28px -8px rgba(0,0,0,0.3); }
+        button, .clickable { transition: transform 0.2s var(--transition-smooth), background 0.2s, box-shadow 0.2s; }
+        button:active { transform: scale(0.96); }
+        .glass-button { backdrop-filter: blur(12px); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+        .glass-button:hover { background: rgba(139, 92, 246, 0.25); transform: scale(1.05); box-shadow: 0 4px 12px rgba(139,92,246,0.2); }
+        .tab-content { display: none; opacity: 0; transform: translateY(15px); transition: all 0.4s var(--transition-smooth); }
+        .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
+        input, select, textarea { background: rgba(0, 0, 0, 0.5) !important; color: #f0f3fa !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 20px; outline: none; transition: all 0.2s; font-size: 0.9rem; }
+        input:focus, select:focus, textarea:focus { border-color: #8b5cf6 !important; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3); transform: scale(1.01); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+        .week-calendar, .day-calendar { overflow-x: auto; border-radius: var(--card-radius); }
+        .week-table, .day-table { min-width: 800px; border-collapse: collapse; width: 100%; }
+        .week-table th, .week-table td, .day-table th, .day-table td { border: 1px solid rgba(255,255,255,0.08); padding: 10px 6px; text-align: center; vertical-align: top; transition: background 0.2s; }
+        .week-table .time-col, .day-table .time-col { width: 70px; background: rgba(0,0,0,0.25); font-size: 0.7rem; font-weight: 500; }
+        .week-table td, .day-table td { height: 70px; cursor: pointer; transition: background 0.2s; position: relative; }
+        .week-table td:hover, .day-table td:hover { background: rgba(139,92,246,0.15); }
+        .event-badge { background: rgba(139,92,246,0.3); border-radius: 16px; padding: 4px 8px; font-size: 0.7rem; margin: 2px 0; display: inline-block; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform 0.1s; }
+        .event-badge:hover { transform: scale(1.02); background: rgba(139,92,246,0.5); }
+        .event-badge.reminder { background: rgba(245,158,11,0.3); }
+        .day-event-block { background: rgba(139,92,246,0.3); border-radius: 8px; padding: 4px 6px; font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: normal; word-break: break-word; position: absolute; cursor: pointer; transition: 0.1s; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .day-event-block:hover { background: rgba(139,92,246,0.6); transform: scale(1.01); z-index: 3; }
+        .day-event-block.reminder { background: rgba(245,158,11,0.3); }
+        .calendar-day { aspect-ratio: 1 / 0.9; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; transition: all 0.2s var(--transition-smooth); position: relative; padding: 0.3rem 0; }
+        .calendar-day:hover { background: rgba(139, 92, 246, 0.2); transform: scale(1.02); border-color: rgba(139, 92, 246, 0.5); }
+        .calendar-day::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 20px 20px 0 0; background: transparent; transition: background 0.2s; }
+        .calendar-day.work-work::before { background: #f97316; }
+        .calendar-day.work-dayoff::before { background: #10b981; }
+        .dot-corner { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #3b82f6; }
+        .calendar-day.today { border-color: #8b5cf6; color: #c084fc; background: rgba(139,92,246,0.1); }
+        .calendar-day.selected { background: #8b5cf6 !important; color: white; box-shadow: 0 0 0 2px rgba(139,92,246,0.5); }
+        .shift-code { font-size: 0.7rem; font-weight: 800; line-height: 1; }
+        .shift-time { font-size: 0.55rem; opacity: 0.8; }
+        .work-note-preview { font-size: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; color: rgba(255,255,255,0.7); }
+        .nav-btn { color: #9ca3af; transition: all 0.25s; border-radius: 28px; padding: 8px 16px; }
+        .nav-btn.active { color: white; background: rgba(139, 92, 246, 0.25); }
+        .nav-btn.active i { color: #c084fc; }
+        .stat-card { backdrop-filter: blur(8px); background: rgba(255,255,255,0.03); border-radius: 24px; padding: 12px 6px; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .scrollable-list { max-height: 200px; overflow-y: auto; padding-right: 6px; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+        .progress-bar { height: 6px; border-radius: 10px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #c084fc); width: 0%; border-radius: 10px; }
+        /* Светлая тема (кремовая) */
+        body.light-mode {
+            --bg-base: #fef9e8;
+            --bg-surface: rgba(255, 248, 235, 0.85);
+            --bg-surface-solid: #fff6e6;
+            --border-light: rgba(0, 0, 0, 0.08);
+            color: #2c2c2c;
+        }
+        body.light-mode .surface, body.light-mode .modal-glass { background: rgba(255, 248, 235, 0.85); backdrop-filter: blur(20px); box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+        body.light-mode .surface-solid { background: #fff6e6; }
+        body.light-mode input, body.light-mode select, body.light-mode textarea { background: rgba(255, 255, 245, 0.95) !important; color: #2c2c2c !important; border-color: rgba(0, 0, 0, 0.15) !important; }
+        body.light-mode .nav-btn.active { background: rgba(139, 92, 246, 0.2); color: #4c1d95; }
+        body.light-mode .week-table th, body.light-mode .week-table td, body.light-mode .day-table th, body.light-mode .day-table td { border-color: rgba(0, 0, 0, 0.08); }
+        body.light-mode .time-col { background: rgba(0, 0, 0, 0.05); color: #4a4a4a; }
+        body.light-mode .event-badge { background: rgba(139,92,246,0.2); color: #2c2c2c; }
+        body.light-mode .day-event-block { background: rgba(139,92,246,0.2); color: #2c2c2c; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        body.light-mode .day-event-block:hover { background: rgba(139,92,246,0.4); }
+        body.light-mode .stat-card { background: rgba(0,0,0,0.02); }
+        body.light-mode .glass-button { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+        body.light-mode .glass-button:hover { background: rgba(139,92,246,0.1); }
+        body.light-mode .calendar-day { background: rgba(0,0,0,0.02); }
+        body.light-mode .calendar-day:hover { background: rgba(139,92,246,0.15); }
+        body.light-mode .dot-corner { background: #8b5cf6; }
+        body.incognito .money-value { filter: blur(5px); transition: filter 0.2s; cursor: pointer; }
+        body.incognito .money-value.revealed { filter: none; }
+        .toast-notify { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(139,92,246,0.95); backdrop-filter: blur(16px); color: white; padding: 12px 24px; border-radius: 60px; font-size: 0.85rem; z-index: 1000; animation: toastFadeInUp 0.4s ease forwards; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        @keyframes toastFadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        @keyframes modalSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-content { animation: modalSlideUp 0.35s var(--transition-smooth) forwards; }
+        @media print { body, .surface, .calendar-day, .modal-glass { background: white !important; color: black !important; backdrop-filter: none !important; border-color: #ccc !important; } .nav-btn, .surface button:not(.print-keep), .glass-button, .fixed, .modal-overlay, #settings-modal, #help-guide-modal, #projects-modal, #recurring-modal, #capsule-help-modal, #menu-modal, .print-hide, .toast-notify { display: none !important; } }
+        @media (max-width: 640px) { .calendar-grid { gap: 0.3rem; } .calendar-day { font-size: 0.7rem; border-radius: 14px; } .surface { padding-left: 0.75rem; padding-right: 0.75rem; } .shift-code { font-size: 0.6rem; } .shift-time { font-size: 0.5rem; } }
+        .task-text-multiline { white-space: pre-wrap; word-break: break-word; }
+        .nutrition-day-selector { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .nutrition-day-btn { min-width: 70px; text-align: center; }
+        .nutrition-product-row:hover { background: rgba(139,92,246,0.1); }
+        .clear-modal-scroll { max-height: 70vh; overflow-y: auto; }
+        .task-edit-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 9999px; }
+        /* дневной вид — таблица на всю ширину без горизонтального скролла */
+        .day-calendar { overflow-x: hidden; }
+        .day-table { min-width: auto; width: 100%; table-layout: fixed; }
+        .day-table td { position: relative; }
+    </style>
+</head>
+<body class="pb-6">
+
+<!-- ========== МОДАЛЬНЫЕ ОКНА ========== -->
+<div id="settings-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[105] flex items-center justify-center p-4 transition-all duration-300">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-black flex items-center gap-2"><i class="fas fa-sliders-h text-violet-400"></i> Настройки</h2><div class="flex gap-2"><button onclick="openHelpGuide()" class="w-8 h-8 rounded-full bg-violet-500/20 text-violet-300 hover:bg-violet-500/40 transition"><i class="fas fa-question"></i></button><button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 transition"><i class="fas fa-times"></i></button></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Тема оформления</h3><label class="flex items-center gap-3 surface p-3 rounded-xl cursor-pointer"><input type="checkbox" id="theme-switch" onchange="toggleTheme(this.checked)"><span>Светлая тема</span></label></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Масштаб интерфейса</h3><div class="flex gap-2 p-1 surface rounded-xl"><button onclick="setUIScale('small')" id="scale-small-btn" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all">Маленький</button><button onclick="setUIScale('medium')" id="scale-medium-btn" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all">Средний</button><button onclick="setUIScale('large')" id="scale-large-btn" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all">Большой</button></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Конфиденциальность</h3><label class="flex items-center gap-3 surface p-3 rounded-xl cursor-pointer"><input type="checkbox" id="incognito-switch" onchange="toggleIncognito(this.checked)"><span>Режим Инкогнито (скрывать суммы)</span></label></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Управление временем</h3><label class="flex items-center gap-3 surface p-3 rounded-xl cursor-pointer mb-3"><input type="checkbox" id="manual-time-switch" onchange="toggleManualTime(this.checked)"><span>Ручная установка даты/времени</span></label><div id="manual-time-settings" class="hidden space-y-3"><div><label class="text-[10px] font-bold">Текущая дата и время</label><input type="datetime-local" id="manual-datetime" class="w-full p-2 text-xs rounded-xl" step="1"><button onclick="applyManualTime()" class="w-full mt-2 bg-violet-600/40 py-1 rounded-lg text-xs">Применить</button></div></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Формат времени</h3><div class="flex gap-2 p-1 surface rounded-xl"><button onclick="setTimeFormat('24h')" id="format-24h-btn" class="flex-1 py-2 rounded-lg text-xs font-bold">24 часа</button><button onclick="setTimeFormat('12h')" id="format-12h-btn" class="flex-1 py-2 rounded-lg text-xs font-bold">12 часов (AM/PM)</button></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Финансовая дисциплина</h3><div class="space-y-4"><div class="flex gap-2 p-1 surface rounded-xl"><button id="rate-mode-auto" class="flex-1 py-2 rounded-lg text-xs font-bold">Автоматически</button><button id="rate-mode-manual" class="flex-1 py-2 rounded-lg text-xs font-bold">Ручная ставка</button></div><div id="auto-rate-settings" class="space-y-3"><div><label class="text-[10px] font-bold">Период расчёта (дней)</label><select id="auto-rate-days" class="w-full p-2 text-xs rounded-xl"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30" selected>30 дней</option><option value="60">60 дней</option><option value="90">90 дней</option></select></div><div><label class="text-[10px] font-bold">Рабочих часов в день</label><input type="number" id="work-hours-per-day" class="w-full p-2 text-xs" value="8" step="1"></div><div class="text-[10px] text-slate-400 bg-white/5 p-2 rounded-lg"><span id="auto-rate-info">Рассчитанная ставка: — ₽/ч</span></div></div><div id="manual-rate-settings" class="hidden space-y-3"><div><label class="text-[10px] font-bold">Ваша почасовая ставка (₽/ч)</label><input type="number" id="manual-hourly-rate-input" class="w-full p-2 text-xs" placeholder="600" step="100"></div></div></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Автоархивация задач</h3><div class="flex gap-2"><select id="auto-archive-days" class="flex-1 p-2 text-xs rounded-xl"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option></select><button onclick="applyAutoArchive()" class="bg-violet-600 px-4 py-2 rounded-xl text-xs font-bold">Применить</button></div></div>
+        <div class="mb-6"><h3 class="text-xs font-bold uppercase text-rose-400 mb-2">Экстренное удаление</h3><div class="flex flex-wrap gap-2"><input type="text" id="reset-word" class="flex-1 p-2 text-xs" placeholder="Кодовое слово"><button onclick="emergencyReset()" class="bg-rose-600 px-4 py-2 rounded-xl text-xs font-bold">Сбросить всё</button></div><p class="text-[9px] text-slate-500 mt-1">Кодовое слово: "NeromaRESET"</p></div>
+        <button onclick="closeSettings()" class="w-full surface py-3 rounded-xl text-xs font-bold mt-2">Закрыть</button>
+    </div>
+</div>
+
+<div id="help-guide-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[115] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-5"><h2 class="text-2xl font-black bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent"><i class="fas fa-robot mr-2"></i> Neroma — твой ассистент</h2><button onclick="closeHelpGuide()" class="text-slate-400 hover:text-white text-xl"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-6 text-slate-200 text-sm"><div class="bg-violet-500/10 p-4 rounded-2xl border border-violet-500/30"><h3 class="font-bold text-violet-300"><i class="fas fa-star-of-life"></i> Миссия</h3><p>Управление временем, финансами, здоровьем и целями. Календарь смен, трекер питания, задачи и многое другое.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-cube text-violet-400"></i> Мониторинг</h3><p>Баланс, операции, срочные задачи, проекты.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-check-square text-emerald-400"></i> Задачи</h3><p>Создавайте обычные, срочные и ежедневные задачи. Отмечайте выполнение, архивируйте.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-wallet text-amber-400"></i> Капитал</h3><p>Доходы/расходы, категории, CSV импорт/экспорт, редактирование операций.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-calendar-alt text-blue-400"></i> Календарь (SuperShift)</h3><p>Месяц, неделя, день. В дневном виде — события отображаются с учётом длительности и не накладываются друг на друга.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-apple-alt text-emerald-400"></i> Питание</h3><p>Журнал питания на неделю, подсчёт КБЖУ, база продуктов, график калорий.</p></div><div><h3 class="font-bold text-lg"><i class="fas fa-share-alt text-green-400"></i> Обмен расписанием</h3><p>Экспорт в PDF, iCalendar (.ics), публичная ссылка.</p></div></div>
+        <button onclick="closeHelpGuide()" class="mt-6 w-full surface py-3 rounded-xl text-sm font-bold">Понятно, спасибо!</button>
+    </div>
+</div>
+
+<div id="projects-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[105] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-black"><i class="fas fa-folder-open mr-2 text-violet-400"></i> Проекты</h2><button onclick="closeProjectsModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times text-xl"></i></button></div>
+        <div class="mb-6 flex justify-end"><button onclick="showCreateProjectForm()" class="bg-violet-600 hover:bg-violet-500 px-4 py-2 rounded-xl text-xs font-bold shadow-lg"><i class="fas fa-plus mr-1"></i> Создать проект</button></div>
+        <div id="projects-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+</div>
+
+<div id="project-detail-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[110] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 id="project-detail-title" class="text-xl font-black"></h3><button onclick="closeProjectDetail()" class="text-slate-400"><i class="fas fa-times text-xl"></i></button></div>
+        <div id="project-detail-content" class="space-y-6"></div>
+        <div class="flex gap-3 mt-6"><button onclick="deleteCurrentProject()" class="flex-1 bg-rose-600/20 text-rose-400 py-2 rounded-xl text-xs font-bold">Удалить проект</button><button onclick="closeProjectDetail()" class="flex-1 surface py-2 rounded-xl text-xs font-bold">Закрыть</button></div>
+    </div>
+</div>
+
+<div id="capsule-help-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[115] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl max-w-md w-full modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black text-lg">📬 Капсула времени</h3><button onclick="closeCapsuleHelp()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="text-sm space-y-3 text-slate-300"><p><i class="fas fa-feather-alt text-violet-400 mr-2"></i> <strong>Как работает?</strong></p><p>Вы пишете сообщение и выбираете дату в будущем. До этой даты текст скрыт.</p></div>
+        <button onclick="closeCapsuleHelp()" class="mt-5 w-full surface py-2 rounded-xl text-xs font-bold">Закрыть</button>
+    </div>
+</div>
+
+<div id="clear-data-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[125] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass clear-modal-scroll">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black"><i class="fas fa-trash-alt"></i> Очистка данных</h3><button onclick="closeClearDataModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-4"><div class="flex gap-2"><select id="clear-range" class="flex-1 p-2 text-sm rounded-xl"><option value="day">Очистить выбранный день</option><option value="week">Очистить текущую неделю</option><option value="month">Очистить текущий месяц</option><option value="year">Очистить весь год</option></select><select id="clear-type" class="flex-1 p-2 text-sm rounded-xl"><option value="shifts">Только смены</option><option value="events">Только события</option><option value="all">Всё (смены + события)</option></select></div><button onclick="performClearData()" class="w-full bg-rose-600 py-3 rounded-xl text-sm font-bold">Подтвердить очистку</button></div>
+    </div>
+</div>
+
+<div id="quick-event-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[125] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black"><i class="fas fa-plus-circle"></i> Новое событие</h3><button onclick="closeQuickEventModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><input type="text" id="quick-event-title" placeholder="Название" class="w-full p-3 text-sm rounded-xl"><div class="flex gap-2"><input type="date" id="quick-event-date" class="flex-1 p-3 text-sm rounded-xl"></div><div class="flex gap-2"><input type="time" id="quick-event-start-time" class="flex-1 p-3 text-sm rounded-xl" placeholder="Начало"><input type="time" id="quick-event-end-time" class="flex-1 p-3 text-sm rounded-xl" placeholder="Конец"></div><select id="quick-event-reminder" class="w-full p-3 text-sm rounded-xl"><option value="0">Без напоминания</option><option value="15">За 15 минут</option><option value="30">За 30 минут</option><option value="60">За 1 час</option><option value="120">За 2 часа</option><option value="1440">За 1 день</option></select><button onclick="saveQuickEvent()" class="w-full bg-violet-600 py-3 rounded-xl text-sm font-bold">Создать</button></div>
+    </div>
+</div>
+
+<div id="share-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[120] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black"><i class="fas fa-share-alt"></i> Поделиться расписанием</h3><button onclick="closeShareModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><button onclick="exportToPDF()" class="w-full surface py-3 rounded-xl text-sm font-bold flex items-center gap-2 justify-center"><i class="fas fa-file-pdf text-rose-400"></i> Экспорт в PDF</button><button onclick="exportToICS()" class="w-full surface py-3 rounded-xl text-sm font-bold flex items-center gap-2 justify-center"><i class="fas fa-calendar-plus text-blue-400"></i> Экспорт в iCalendar (.ics)</button><button onclick="generatePublicLink()" class="w-full surface py-3 rounded-xl text-sm font-bold flex items-center gap-2 justify-center"><i class="fas fa-link text-green-400"></i> Копировать публичную ссылку</button></div>
+        <div id="public-link-container" class="mt-4 hidden"><label class="text-[10px] font-bold">Публичная ссылка:</label><div class="flex gap-2 mt-1"><input type="text" id="public-link-input" readonly class="flex-1 p-2 text-xs rounded-xl"><button onclick="copyPublicLink()" class="bg-violet-600 px-3 py-1 rounded-xl text-xs">Копировать</button></div></div>
+        <button onclick="closeShareModal()" class="w-full surface py-2 rounded-xl text-xs font-bold mt-4">Закрыть</button>
+    </div>
+</div>
+
+<div id="menu-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[120] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-sm modal-glass">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-black">Меню</h2><button onclick="closeMenuModal()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><button data-tab="main" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-cube w-5"></i> Мониторинг</button><button data-tab="tasks" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-check-square w-5"></i> Задачи</button><button data-tab="money" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-wallet w-5"></i> Капитал</button><button data-tab="sport" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-dumbbell w-5"></i> Спорт</button><button data-tab="unified_calendar" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-calendar-alt w-5"></i> Календарь</button><button data-tab="capsule" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-envelope-open-text w-5"></i> Капсула</button><button data-tab="nutrition" class="menu-nav-btn w-full text-left p-3 rounded-xl surface flex items-center gap-3"><i class="fas fa-apple-alt w-5"></i> Питание</button></div>
+    </div>
+</div>
+
+<div id="recurring-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[120] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black">🔁 Регулярный расход</h3><button onclick="closeRecurringModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><input type="text" id="recurring-name" placeholder="Название (например, Netflix)" class="w-full p-3 text-sm rounded-xl"><input type="number" id="recurring-amount" placeholder="Сумма в ₽" class="w-full p-3 text-sm rounded-xl"><div class="flex gap-2"><select id="recurring-day" class="flex-1 p-3 text-sm rounded-xl"><option value="1">1 число</option><option value="2">2</option><option value="15">15</option><option value="28">28</option><option value="31">31</option></select><input type="month" id="recurring-start" class="flex-1 p-3 text-sm rounded-xl" value="2025-01-01"></div><input type="text" id="recurring-category" placeholder="Категория (необязательно)" class="w-full p-3 text-sm rounded-xl"><button onclick="addRecurringExpense()" class="w-full bg-amber-600 py-2 rounded-xl text-xs font-bold">Добавить подписку</button></div>
+    </div>
+</div>
+
+<div id="shift-templates-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[130] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-black"><i class="fas fa-layer-group"></i> Шаблоны смен</h2><button onclick="closeShiftTemplatesModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="mb-4 flex justify-end"><button onclick="createShiftTemplate()" class="bg-violet-600 px-3 py-1 rounded-xl text-xs font-bold"><i class="fas fa-plus"></i> Новый шаблон</button></div>
+        <div id="shift-templates-list" class="space-y-3"></div>
+        <button onclick="closeShiftTemplatesModal()" class="w-full surface py-2 rounded-xl text-xs font-bold mt-4">Закрыть</button>
+    </div>
+</div>
+
+<div id="rotations-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[130] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-y-auto modal-glass">
+        <div class="flex justify-between items-center mb-6"><h2 class="text-lg font-black"><i class="fas fa-sync-alt"></i> Ротации (автозаполнение)</h2><button onclick="closeRotationsModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="mb-6"><div class="surface p-4 rounded-xl mb-4"><div class="text-sm font-bold mb-2">Создать новую ротацию</div><input type="text" id="rotation-name" placeholder="Название (например, 2/2)" class="w-full p-2 text-sm rounded-xl mb-2"><div class="flex flex-wrap gap-2 mb-3"><button onclick="quickRotation('2/2')" class="text-[10px] bg-green-600/30 px-2 py-1 rounded-full">2/2</button><button onclick="quickRotation('День/Ночь/Отсыпной/Выходной')" class="text-[10px] bg-blue-600/30 px-2 py-1 rounded-full">День/Ночь/Отсыпной/Выходной</button><button onclick="quickRotation('Сутки через трое')" class="text-[10px] bg-amber-600/30 px-2 py-1 rounded-full">Сутки через трое</button></div><div class="flex gap-2 mb-2 overflow-x-auto" id="rotation-sequence-builder"></div><div class="flex gap-2"><select id="rotation-template-select" class="flex-1 p-2 text-xs rounded-xl"><option value="">-- выбрать шаблон --</option></select><button onclick="addTemplateToRotation()" class="bg-violet-600 px-3 py-1 rounded-xl text-xs font-bold">Добавить в последовательность</button></div><div class="mt-3 flex gap-2"><input type="date" id="rotation-start-date" class="flex-1 p-2 text-xs rounded-xl"><select id="rotation-period" class="flex-1 p-2 text-xs rounded-xl"><option value="1">1 месяц</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="12">1 год</option><option value="24">2 года</option></select><button onclick="applyRotation()" class="bg-blue-600 px-4 py-2 rounded-xl text-xs font-bold">Применить</button></div></div><div id="rotations-list" class="space-y-3"></div></div>
+        <button onclick="closeRotationsModal()" class="w-full surface py-2 rounded-xl text-xs font-bold mt-4">Закрыть</button>
+    </div>
+</div>
+
+<!-- ========== ОСНОВНОЙ КОНТЕЙНЕР ========== -->
+<div class="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
+    <header class="flex justify-between items-center p-5 surface rounded-3xl">
+        <div><h1 onclick="switchTab('main')" class="text-2xl font-black tracking-tighter bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent cursor-pointer hover:opacity-80 transition">Neroma</h1><p id="system-clock" class="text-[10px] text-slate-400 font-semibold mt-1 uppercase tracking-widest"></p></div>
+        <div class="flex gap-2"><button onclick="openProjectsModal()" class="w-10 h-10 rounded-full surface flex items-center justify-center glass-button"><i class="fas fa-folder-open text-xl"></i></button><button onclick="openSettings()" class="w-10 h-10 rounded-full surface flex items-center justify-center glass-button"><i class="fas fa-cog text-xl"></i></button><button onclick="exportData()" class="w-10 h-10 rounded-full surface flex items-center justify-center glass-button"><i class="fas fa-cloud-download-alt"></i></button><button onclick="document.getElementById('file-import').click()" class="w-10 h-10 rounded-full bg-violet-600/70 hover:bg-violet-500 flex items-center justify-center shadow-lg"><i class="fas fa-sync-alt"></i></button><input type="file" id="file-import" style="display:none" onchange="importAndMerge(event)"><button onclick="openMenuModal()" class="w-10 h-10 rounded-full surface flex items-center justify-center glass-button"><i class="fas fa-bars text-xl"></i></button></div>
+    </header>
+
+    <!-- ПАНЕЛЬ МОНИТОРИНГ -->
+    <section id="pane-main" class="tab-pane active space-y-6">
+        <div class="surface p-6 rounded-3xl relative overflow-hidden flex flex-col md:flex-row gap-6 items-center"><div class="absolute -right-20 -top-20 w-48 h-48 bg-violet-600/20 rounded-full blur-3xl"></div><div class="flex-1 text-center md:text-left w-full"><p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-2">Баланс</p><p id="dash-balance" class="text-4xl md:text-5xl font-black font-mono tracking-tighter"><span class="money-value">0 ₽</span></p><div class="mt-4 flex gap-4 justify-center md:justify-start"><div class="bg-emerald-500/10 px-3 py-1.5 rounded-xl"><span class="text-[9px] text-emerald-500 uppercase font-bold block">Доходы</span><span id="dash-income" class="text-sm font-mono font-bold text-emerald-400 money-value">0 ₽</span></div><div class="bg-rose-500/10 px-3 py-1.5 rounded-xl"><span class="text-[9px] text-rose-500 uppercase font-bold block">Расходы</span><span id="dash-expense" class="text-sm font-mono font-bold text-rose-400 money-value">0 ₽</span></div></div></div><div class="w-full md:w-1/2 flex flex-col items-center"><canvas id="dashChart" class="max-h-36 w-full"></canvas><div class="w-full mt-5"><p class="text-[9px] text-slate-400 uppercase font-bold mb-2"><i class="fas fa-calendar-day"></i> Операции за сегодня</p><div id="today-transactions" class="scrollable-list space-y-1 text-[10px] max-h-32"><div id="today-list" class="space-y-1"></div></div></div></div></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="surface p-6 rounded-3xl"><div class="flex justify-between items-center mb-4"><p class="text-[10px] text-slate-400 uppercase font-bold"><i class="fas fa-bolt text-amber-400 mr-1"></i> Фокус</p><span id="dash-task-count" class="text-[10px] bg-white/10 px-2 py-1 rounded-full font-bold">0</span></div><div id="dash-tasks-list" class="space-y-3 max-h-[200px] overflow-y-auto"></div></div><div class="space-y-6"><div class="surface p-6 rounded-3xl"><p class="text-[10px] text-slate-400 uppercase font-bold mb-3"><i class="fas fa-dumbbell text-emerald-400 mr-1"></i> Тренировки</p><div id="dash-sport-grid" class="flex justify-between gap-1"></div></div><div class="surface p-6 rounded-3xl"><p class="text-[10px] text-slate-400 uppercase font-bold mb-3"><i class="fas fa-folder-open text-violet-400 mr-1"></i> Мои проекты</p><div id="dash-projects-list" class="space-y-3"></div></div><div class="surface p-6 rounded-3xl"><p class="text-[10px] text-slate-400 uppercase font-bold mb-4"><i class="fas fa-calendar-alt text-violet-400 mr-1"></i> Ближайшие события</p><div id="dash-events-list" class="space-y-2"></div></div><div class="surface p-6 rounded-3xl border-l-4 border-amber-500"><p class="text-[10px] text-amber-400 uppercase font-bold mb-2"><i class="fas fa-briefcase"></i> Ближайший рабочий день</p><div id="next-work-day-info" class="text-sm font-medium"></div></div></div></div>
+    </section>
+
+    <!-- ПАНЕЛЬ ЗАДАЧ -->
+    <section id="pane-tasks" class="tab-pane space-y-6">
+        <div class="surface p-6 rounded-3xl"><textarea id="in-task-text" rows="1" placeholder="Новая задача (можно несколько строк)" class="auto-resize-textarea w-full p-4 text-sm font-medium rounded-xl" oninput="limitLines(this)"></textarea><div class="flex flex-wrap gap-3 mt-3"><select id="in-task-type" class="flex-grow p-3 text-xs font-bold rounded-xl"><option value="medium">📌 Обычная</option><option value="high">🔥 Срочная</option><option value="daily">🔄 Ежедневная</option></select><select id="in-task-project" class="flex-grow p-3 text-xs font-bold rounded-xl"><option value="">📁 Без проекта</option></select><button id="btn-task-add" onclick="addTask()" class="bg-white text-black hover:bg-slate-200 transition px-6 py-3 rounded-xl font-bold text-sm uppercase shadow-md">Создать</button></div><div class="text-[9px] text-slate-500 text-right" id="lines-counter">0 / 20 строк</div></div>
+        <div class="flex gap-2 p-1.5 surface rounded-xl"><button onclick="setTaskStatusView('active')" id="btn-status-active" class="flex-1 py-2 rounded-lg text-xs font-bold">Активные</button><button onclick="setTaskStatusView('done')" id="btn-status-done" class="flex-1 py-2 rounded-lg text-xs font-bold">Завершённые</button><button onclick="setTaskStatusView('archived')" id="btn-status-archived" class="flex-1 py-2 rounded-lg text-xs font-bold">Архив</button></div>
+        <div class="flex gap-3"><select id="task-type-filter" onchange="setTaskTypeFilter(this.value)" class="flex-1 p-2 text-xs font-bold rounded-xl"><option value="all">📋 Все задачи</option><option value="daily">🔄 Ежедневные</option><option value="high">🔥 Срочные</option><option value="medium">📌 Обычные</option></select><div class="relative flex-1"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i><input type="text" id="tasks-search" placeholder="Поиск..." class="w-full p-2 pl-8 text-xs rounded-xl" oninput="renderTasksList()"></div></div>
+        <div id="list-tasks" class="space-y-3 min-h-[300px]"></div>
+        <div id="archive-controls" class="hidden text-right"><button onclick="clearArchive()" class="text-[10px] text-rose-500 hover:text-rose-400 font-bold uppercase px-4 py-2 bg-rose-500/10 rounded-lg"><i class="fas fa-dumpster mr-1"></i> Очистить архив</button></div>
+    </section>
+
+    <!-- ПАНЕЛЬ КАПИТАЛ -->
+    <section id="pane-money" class="tab-pane space-y-6">
+        <div class="surface p-6 rounded-3xl"><div class="flex money-toggle-group bg-black/40 p-1 rounded-xl mb-6"><button onclick="setMoneyType('expense')" id="btn-type-expense" class="flex-1 py-2 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-400">Расход</button><button onclick="setMoneyType('income')" id="btn-type-income" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-400">Доход</button></div><div class="relative mb-6"><input id="in-money-val" type="number" placeholder="0" class="w-full py-6 text-center text-5xl font-black bg-transparent border-none font-mono"><span class="absolute right-4 top-8 text-2xl text-slate-600 font-bold">₽</span></div><div id="dynamic-cats" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4"></div><div class="flex flex-wrap gap-3 mb-3"><input id="in-money-cat" type="text" placeholder="Категория..." class="flex-grow p-4 text-sm rounded-xl"><select id="in-money-project" class="flex-grow p-4 text-sm font-bold rounded-xl"><option value="">📁 Без проекта</option></select></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"><label class="flex items-center gap-2 text-xs"><input type="checkbox" id="in-money-hidden"> Скрытая операция</label><label class="text-xs flex items-center gap-2"><i class="far fa-calendar-alt"></i><input type="datetime-local" id="in-money-datetime" class="text-xs p-2 rounded-lg"></label></div><button onclick="addMoney()" class="w-full bg-violet-600/70 hover:bg-violet-500 transition py-4 rounded-xl font-black uppercase text-xs shadow-lg mt-2">Провести операцию</button></div>
+        <div class="surface p-6 rounded-3xl"><div class="flex justify-between items-center flex-wrap gap-2 mb-4"><h3 class="text-sm font-bold uppercase text-slate-300"><i class="fas fa-calendar-week"></i> Регулярные траты</h3><button onclick="showRecurringForm()" class="bg-amber-600/30 text-amber-400 px-3 py-1 rounded-full text-[10px] font-bold"><i class="fas fa-plus"></i> Добавить</button></div><div id="recurring-list" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
+        <div class="surface p-6 rounded-3xl"><div class="flex flex-wrap justify-between items-center mb-6 gap-3"><div class="flex gap-2"><button onclick="exportMoneyCSV()" class="text-[10px] bg-violet-500/20 text-violet-400 px-2 py-1 rounded-lg font-bold"><i class="fas fa-file-csv"></i> CSV</button><label class="cursor-pointer text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-lg"><i class="fas fa-upload"></i> Импорт CSV<input type="file" id="import-csv-file" class="hidden" onchange="importMoneyCSV(event)"></label></div><div class="flex flex-wrap gap-2"><button id="toggle-hourly-btn" onclick="toggleHourlyEquivalent()" class="text-[10px] bg-amber-500/20 text-amber-400 px-3 py-2 rounded-lg font-bold flex items-center gap-1"><i class="far fa-clock"></i> <span id="hourly-toggle-label">⏱ Показать в часах</span></button><input id="search-money" type="text" placeholder="Поиск..." class="w-40 p-2 text-xs rounded-xl" oninput="renderMoneyList()"><select id="money-sort-type" onchange="renderMoneyList()" class="p-2 text-xs font-bold rounded-xl"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option></select><select id="money-month-filter" onchange="renderMoneyList()" class="p-2 text-xs font-bold rounded-xl"><option value="all">Все месяцы</option></select></div></div><div id="list-money" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div></div>
+    </section>
+
+    <!-- ПАНЕЛЬ СПОРТ -->
+    <section id="pane-sport" class="tab-pane space-y-6">
+        <div class="grid grid-cols-2 gap-4"><div class="surface stat-card text-center border-b-2 border-emerald-500"><span class="text-[9px] font-bold text-slate-400 uppercase">Выполнено</span><span id="stat-sport-done" class="text-3xl font-black text-white block">0</span></div><div class="surface stat-card text-center border-b-2 border-rose-500"><span class="text-[9px] font-bold text-slate-400 uppercase">Пропущено</span><span id="stat-sport-missed" class="text-3xl font-black text-slate-500 block">0</span></div></div>
+        <div class="surface p-6 rounded-3xl"><div class="flex justify-between items-center mb-4"><button onclick="changeSportMonth(-1)" class="w-10 h-10 surface rounded-xl"><i class="fas fa-chevron-left"></i></button><h2 id="sport-month-year" class="font-bold uppercase text-sm"></h2><button onclick="changeSportMonth(1)" class="w-10 h-10 surface rounded-xl"><i class="fas fa-chevron-right"></i></button></div><div class="grid grid-cols-7 gap-2 mb-2 text-center text-[9px] font-bold text-slate-500"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="text-rose-400">Сб</div><div class="text-rose-400">Вс</div></div><div id="sport-calendar-body" class="calendar-grid"></div></div>
+        <div id="sport-day-form" class="surface p-6 rounded-3xl hidden"><div class="flex justify-between mb-4"><h3 id="sport-date-label" class="text-sm font-black"></h3><button onclick="closeSport(true)" class="text-slate-500 hover:text-white"><i class="fas fa-times"></i></button></div><textarea id="in-sport-desc" class="w-full p-4 text-sm min-h-[100px] rounded-xl mb-4" placeholder="Опишите тренировку"></textarea><div class="grid grid-cols-2 gap-3"><button onclick="saveSport('done')" class="bg-emerald-600/20 text-emerald-400 py-3 rounded-xl text-[10px] font-bold">Выполнено</button><button onclick="saveSport('missed')" class="bg-rose-600/20 text-rose-400 py-3 rounded-xl text-[10px] font-bold">Пропуск</button></div><button onclick="resetSportDay()" class="w-full mt-4 py-2 text-[10px] font-bold surface rounded-xl">Очистить день</button></div>
+    </section>
+
+    <!-- ПАНЕЛЬ КАЛЕНДАРЬ (объединённый) -->
+    <section id="pane-unified_calendar" class="tab-pane space-y-6">
+        <div class="surface p-4 rounded-3xl">
+            <div class="flex justify-between items-center flex-wrap gap-3 mb-4">
+                <div class="flex gap-2"><button onclick="changeUnifiedMonth(-1)" class="w-10 h-10 surface rounded-xl"><i class="fas fa-chevron-left"></i></button><h2 id="unified-month-year" class="font-bold uppercase text-sm"></h2><button onclick="changeUnifiedMonth(1)" class="w-10 h-10 surface rounded-xl"><i class="fas fa-chevron-right"></i></button></div>
+                <div class="flex gap-2"><div class="flex rounded-full bg-white/10 p-0.5"><button onclick="setCalendarView('month')" id="view-month-btn" class="px-3 py-1 rounded-full text-[10px] font-bold bg-violet-600/40">Месяц</button><button onclick="setCalendarView('week')" id="view-week-btn" class="px-3 py-1 rounded-full text-[10px] font-bold">Неделя</button><button onclick="setCalendarView('day')" id="view-day-btn" class="px-3 py-1 rounded-full text-[10px] font-bold">День</button></div><button onclick="openShiftTemplatesModal()" class="text-[10px] bg-violet-600/30 text-violet-300 px-3 py-1 rounded-full" title="Шаблоны смен"><i class="fas fa-layer-group"></i></button><button onclick="openRotationsModal()" class="text-[10px] bg-blue-600/30 text-blue-300 px-3 py-1 rounded-full" title="Ротации"><i class="fas fa-sync-alt"></i></button><button onclick="openClearDataModal()" class="text-[10px] bg-rose-600/30 text-rose-300 px-3 py-1 rounded-full" title="Очистить"><i class="fas fa-eraser"></i></button><button onclick="openShareModal()" class="text-[10px] bg-emerald-600/30 text-emerald-300 px-3 py-1 rounded-full" title="Поделиться"><i class="fas fa-share-alt"></i></button></div>
+            </div>
+            <div id="month-calendar-view" class="calendar-grid"></div>
+            <div id="week-calendar-view" class="hidden week-calendar"></div>
+            <div id="day-calendar-view" class="hidden day-calendar"></div>
+        </div>
+        <div class="surface p-4 rounded-3xl"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold uppercase text-slate-400"><i class="fas fa-chart-line"></i> Сводка за месяц</span><span class="text-[9px] text-slate-500" id="month-stats-refresh">Обновлено автоматически</span></div><div class="grid grid-cols-3 gap-2 text-center"><div class="stat-card"><div class="text-[9px] text-slate-400">Смен</div><div id="stat-shifts-count" class="text-xl font-black">0</div></div><div class="stat-card"><div class="text-[9px] text-slate-400">Часов</div><div id="stat-hours-total" class="text-xl font-black">0</div></div><div class="stat-card"><div class="text-[9px] text-slate-400">Заработок</div><div id="stat-earnings" class="text-xl font-black money-value">0 ₽</div></div></div></div>
+        <div id="unified-day-form" class="surface p-5 rounded-3xl hidden"><div class="flex justify-between items-center mb-5"><h3 id="unified-date-label" class="text-sm font-black"></h3><button onclick="closeUnifiedDayForm()" class="text-slate-500 hover:text-white"><i class="fas fa-times"></i></button></div><div class="mb-4"><div class="text-xs font-bold mb-2 text-violet-400"><i class="fas fa-th-large"></i> Быстрые шаблоны</div><div id="shift-templates-badges" class="flex gap-2 overflow-x-auto pb-2"></div></div><div class="grid grid-cols-2 gap-3 mb-4"><div><label class="text-[10px]">Начало</label><input type="time" id="shift-start-time" class="w-full p-2 text-xs rounded-xl"></div><div><label class="text-[10px]">Конец</label><input type="time" id="shift-end-time" class="w-full p-2 text-xs rounded-xl"></div></div><div class="grid grid-cols-2 gap-3 mb-4"><div><label class="text-[10px]">Перерыв (мин)</label><input type="number" id="shift-break-min" class="w-full p-2 text-xs rounded-xl" value="0"></div><div><label class="text-[10px]">Ставка (₽/ч)</label><input type="number" id="shift-hourly-rate" class="w-full p-2 text-xs rounded-xl" step="10"></div></div><div class="mb-4"><label class="flex items-center gap-3 text-xs"><i class="fas fa-bell"></i> Умный будильник<select id="smart-alarm-minutes" class="ml-2 p-1 text-xs rounded-xl"><option value="0">Выключен</option><option value="15">за 15 мин</option><option value="30">за 30 мин</option><option value="60">за 1 час</option></select></label></div><div class="mb-4"><label class="text-[10px] font-bold">Заметка к смене</label><textarea id="unified-day-note" rows="2" class="w-full p-3 text-sm rounded-xl mt-1" placeholder="Инструкции, напоминания..."></textarea></div><div class="border-t border-white/10 pt-4 mt-2"><div class="flex justify-between items-center mb-3"><span class="text-xs font-bold"><i class="fas fa-calendar-plus"></i> События дня</span><div class="flex gap-2"><input type="text" id="new-event-text" placeholder="Название" class="text-xs p-2 rounded-xl w-32"><label class="flex items-center gap-1 text-[10px]"><input type="checkbox" id="new-event-yearly"> Ежегодн.</label><button onclick="addQuickEventDay()" class="bg-blue-600 px-2 py-1 rounded-xl text-[10px] font-bold">Добавить</button></div></div><div id="unified-day-events" class="space-y-2 max-h-40 overflow-y-auto"></div></div><div class="flex gap-3 mt-6"><button onclick="saveUnifiedDay()" class="flex-1 bg-violet-600 py-2 rounded-xl text-xs font-bold">Сохранить смену</button><button onclick="clearUnifiedDay()" class="flex-1 bg-rose-600/30 py-2 rounded-xl text-xs font-bold">Очистить день</button></div></div>
+    </section>
+
+    <!-- ПАНЕЛЬ КАПСУЛА ВРЕМЕНИ -->
+    <section id="pane-capsule" class="tab-pane space-y-6">
+        <div class="surface p-6 rounded-3xl"><div class="flex justify-between items-center mb-4"><h2 class="text-xl font-black flex items-center gap-2"><i class="fas fa-envelope-open-text text-violet-400"></i> Капсула времени</h2><button id="capsule-help-btn" class="text-slate-400 hover:text-violet-400 transition"><i class="fas fa-circle-question"></i></button></div><div class="bg-violet-500/15 border border-violet-500/30 rounded-xl p-4 mb-6 text-[11px] text-slate-300"><i class="fas fa-info-circle text-violet-400 mr-1"></i> Отправьте письмо в будущее. Текст будет скрыт до выбранной даты.</div><div class="mb-8 space-y-4"><textarea id="capsule-message" rows="3" class="w-full p-4 text-sm rounded-xl" placeholder="Ваше послание..."></textarea><div class="flex flex-wrap gap-3"><div class="flex-1"><label class="block text-[10px] font-bold text-slate-400 mb-1">Дата открытия</label><input type="date" id="capsule-open-date" class="w-full p-3 text-sm rounded-xl"></div><button id="create-capsule-btn" class="bg-violet-600/80 hover:bg-violet-500 px-4 py-2 rounded-xl font-bold text-xs uppercase shadow-md">Создать капсулу</button></div></div><div><h3 class="text-sm font-bold mb-3"><i class="fas fa-history"></i> Мои капсулы</h3><div id="capsules-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-1"></div></div></div>
+    </section>
+
+    <!-- ПАНЕЛЬ ПИТАНИЕ -->
+    <section id="pane-nutrition" class="tab-pane space-y-6">
+        <div class="surface p-6 rounded-3xl">
+            <div class="flex justify-between items-center flex-wrap gap-3 mb-6"><h2 class="text-xl font-black flex items-center gap-2"><i class="fas fa-apple-alt text-emerald-400"></i> Журнал питания</h2><div class="flex gap-2"><button onclick="exportNutritionData()" class="text-[10px] bg-emerald-600/30 text-emerald-300 px-3 py-1 rounded-full"><i class="fas fa-download"></i> Экспорт питания</button><button onclick="importNutritionData()" class="text-[10px] bg-blue-600/30 text-blue-300 px-3 py-1 rounded-full"><i class="fas fa-upload"></i> Импорт питания</button></div></div>
+            <div class="nutrition-day-selector mb-6"><button data-nutrition-day="0" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">ПН</button><button data-nutrition-day="1" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">ВТ</button><button data-nutrition-day="2" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">СР</button><button data-nutrition-day="3" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">ЧТ</button><button data-nutrition-day="4" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">ПТ</button><button data-nutrition-day="5" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">СБ</button><button data-nutrition-day="6" class="nutrition-day-btn px-4 py-2 rounded-xl surface text-xs font-bold">ВС</button></div>
+            <div class="flex justify-between items-center mb-4"><h3 id="nutrition-current-day-label" class="text-md font-bold"></h3><button onclick="openAddFoodModal()" class="bg-violet-600/80 hover:bg-violet-500 px-4 py-2 rounded-xl text-xs font-bold"><i class="fas fa-plus mr-1"></i> Добавить запись</button></div>
+            <div id="nutrition-day-list" class="space-y-2 max-h-96 overflow-y-auto mb-4"></div>
+            <div id="nutrition-day-totals" class="bg-white/5 p-4 rounded-xl grid grid-cols-4 gap-2 text-center mb-6"><div><div class="text-[9px] text-slate-400">Калории</div><div id="total-calories" class="text-xl font-bold">0</div></div><div><div class="text-[9px] text-slate-400">Белки</div><div id="total-protein" class="text-xl font-bold">0</div></div><div><div class="text-[9px] text-slate-400">Жиры</div><div id="total-fat" class="text-xl font-bold">0</div></div><div><div class="text-[9px] text-slate-400">Углеводы</div><div id="total-carbs" class="text-xl font-bold">0</div></div></div>
+            <div class="mt-4"><p class="text-xs font-bold uppercase text-slate-400 mb-2"><i class="fas fa-chart-line"></i> Калории по дням недели</p><canvas id="weekly-calories-chart" height="150"></canvas></div>
+            <div class="mt-4 flex gap-2"><select id="copy-source-day" class="flex-1 p-2 text-xs rounded-xl"><option value="0">ПН</option><option value="1">ВТ</option><option value="2">СР</option><option value="3">ЧТ</option><option value="4">ПТ</option><option value="5">СБ</option><option value="6">ВС</option></select><select id="copy-target-day" class="flex-1 p-2 text-xs rounded-xl"><option value="0">ПН</option><option value="1">ВТ</option><option value="2">СР</option><option value="3">ЧТ</option><option value="4">ПТ</option><option value="5">СБ</option><option value="6">ВС</option></select><button onclick="copyDayMenu()" class="bg-amber-600/50 px-4 py-2 rounded-xl text-xs font-bold">Скопировать меню</button></div>
+        </div>
+    </section>
+</div>
+
+<!-- Модалки для питания -->
+<div id="add-food-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[130] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black"><i class="fas fa-utensils"></i> Добавить продукт</h3><button onclick="closeAddFoodModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><select id="food-product-select" class="w-full p-3 text-sm rounded-xl"><option value="">-- Выберите продукт --</option></select><div class="flex gap-2"><input type="number" id="food-weight" placeholder="Вес (г)" class="flex-1 p-3 text-sm rounded-xl" value="100"><button onclick="openAddProductModal()" class="bg-violet-600 px-3 rounded-xl text-xs font-bold">Новый продукт</button></div><button onclick="addFoodEntry()" class="w-full bg-emerald-600 py-3 rounded-xl text-sm font-bold">Добавить</button></div>
+    </div>
+</div>
+
+<div id="add-product-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[135] flex items-center justify-center p-4">
+    <div class="surface-solid p-6 rounded-3xl w-full max-w-md modal-glass">
+        <div class="flex justify-between items-center mb-4"><h3 class="font-black"><i class="fas fa-plus-circle"></i> Новый продукт</h3><button onclick="closeAddProductModal()" class="text-slate-400"><i class="fas fa-times"></i></button></div>
+        <div class="space-y-3"><input type="text" id="new-product-name" placeholder="Название" class="w-full p-3 text-sm rounded-xl"><input type="number" id="new-product-calories" placeholder="Калории (на 100г)" class="w-full p-3 text-sm rounded-xl"><input type="number" id="new-product-protein" placeholder="Белки (г на 100г)" class="w-full p-3 text-sm rounded-xl"><input type="number" id="new-product-fat" placeholder="Жиры (г на 100г)" class="w-full p-3 text-sm rounded-xl"><input type="number" id="new-product-carbs" placeholder="Углеводы (г на 100г)" class="w-full p-3 text-sm rounded-xl"><button onclick="saveNewProduct()" class="w-full bg-violet-600 py-3 rounded-xl text-sm font-bold">Сохранить продукт</button></div>
+    </div>
+</div>
+
+<script>
+    let DB = JSON.parse(localStorage.getItem('Neroma_BD')) || {
+        tasks: [], money: [], sportHistory: [], cal: [], anniv: [], workSchedule: [], projects: [], capsules: [], recurring: [],
+        shiftTemplates: [], rotations: [], quickEvents: [],
+        nutritionProducts: [], nutritionDiary: {},
+        settings: { theme: 'dark', autoArchiveDays: null, incognitoMode: false, rateMode: 'auto', autoRateDays: 30, workHoursPerDay: 8, hourlyRate: null, showHourlyEquivalent: false, uiScale: 'medium', manualTimeEnabled: false, manualTimeValue: null, timeFormat: '24h', publicToken: null }
+    };
+    if (!DB.nutritionProducts) DB.nutritionProducts = [];
+    if (!DB.nutritionDiary) DB.nutritionDiary = {};
+    if (DB.nutritionProducts.length === 0) {
+        DB.nutritionProducts = [
+            { id: genId(), name: "Овсянка", calories: 68, protein: 2.5, fat: 1.5, carbs: 12 },
+            { id: genId(), name: "Яблоко", calories: 52, protein: 0.3, fat: 0.2, carbs: 14 },
+            { id: genId(), name: "Куриная грудка", calories: 165, protein: 31, fat: 3.6, carbs: 0 },
+            { id: genId(), name: "Рис отварной", calories: 130, protein: 2.7, fat: 0.3, carbs: 28 },
+            { id: genId(), name: "Гречка", calories: 110, protein: 3.6, fat: 1.2, carbs: 21 },
+            { id: genId(), name: "Творог 5%", calories: 121, protein: 17, fat: 5, carbs: 1.5 },
+            { id: genId(), name: "Банан", calories: 89, protein: 1.1, fat: 0.3, carbs: 23 }
+        ];
+    }
+    for (let i=0; i<7; i++) if (!DB.nutritionDiary[i]) DB.nutritionDiary[i] = [];
+    if (!DB.shiftTemplates) DB.shiftTemplates = [];
+    if (!DB.rotations) DB.rotations = [];
+    if (!DB.quickEvents) DB.quickEvents = [];
+    if (!DB.settings) DB.settings = { theme: 'dark', autoArchiveDays: null, incognitoMode: false, rateMode: 'auto', autoRateDays: 30, workHoursPerDay: 8, hourlyRate: null, showHourlyEquivalent: false, uiScale: 'medium', manualTimeEnabled: false, manualTimeValue: null, timeFormat: '24h', publicToken: null };
+    if (DB.shiftTemplates.length === 0) {
+        DB.shiftTemplates.push({ id: genId(), name: "Дневная", shortCode: "ДН", colorClass: "bg-orange-600", startTime: "09:00", endTime: "18:00", breakMinutes: 60, hourlyRate: 500 });
+        DB.shiftTemplates.push({ id: genId(), name: "Ночная", shortCode: "НЧ", colorClass: "bg-indigo-600", startTime: "22:00", endTime: "06:00", breakMinutes: 30, hourlyRate: 600 });
+        DB.shiftTemplates.push({ id: genId(), name: "Выходной", shortCode: "ВЫХ", colorClass: "bg-emerald-600", startTime: "", endTime: "", breakMinutes: 0, hourlyRate: 0 });
+    }
+
+    function genId() { return Date.now() + '_' + Math.random().toString(36).substr(2, 5); }
+    function save() { localStorage.setItem('Neroma_BD', JSON.stringify(DB)); renderAll(); renderNutrition(); }
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    function showToast(msg) { let t=document.createElement('div'); t.className='toast-notify'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+    // Закрытие всех модалок по клику на фон
+    document.querySelectorAll('.fixed.inset-0').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+
+    let nutritionCurrentDay = 0;
+    let nutritionChart = null;
+    function renderNutrition() {
+        document.getElementById('nutrition-current-day-label').innerText = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][nutritionCurrentDay];
+        let entries = DB.nutritionDiary[nutritionCurrentDay] || [];
+        let container = document.getElementById('nutrition-day-list');
+        if (!container) return;
+        if (entries.length === 0) { container.innerHTML = '<div class="text-center text-slate-500 py-6">Нет записей. Добавьте продукт.</div>'; }
+        else {
+            container.innerHTML = entries.map((entry, idx) => {
+                let product = DB.nutritionProducts.find(p => p.id === entry.productId);
+                if (!product) return '';
+                let weight = entry.weight;
+                let mult = weight / 100;
+                let cal = (product.calories * mult).toFixed(1);
+                let prot = (product.protein * mult).toFixed(1);
+                let fat = (product.fat * mult).toFixed(1);
+                let carbs = (product.carbs * mult).toFixed(1);
+                return `<div class="nutrition-product-row bg-white/5 p-3 rounded-xl flex justify-between items-center"><div><div class="text-sm font-bold">${escapeHtml(product.name)}</div><div class="text-[10px] text-slate-400">${weight} г</div></div><div class="text-right"><div class="text-xs">${cal} ккал</div><div class="text-[9px] text-slate-400">Б:${prot} Ж:${fat} У:${carbs}</div></div><div class="flex gap-1"><button onclick="editFoodEntry(${nutritionCurrentDay}, ${idx})" class="text-blue-400 text-xs p-1"><i class="fas fa-edit"></i></button><button onclick="deleteFoodEntry(${nutritionCurrentDay}, ${idx})" class="text-rose-400 text-xs p-1"><i class="fas fa-trash"></i></button></div></div>`;
+            }).join('');
+        }
+        let totals = { calories:0, protein:0, fat:0, carbs:0 };
+        entries.forEach(entry => {
+            let p = DB.nutritionProducts.find(p => p.id === entry.productId);
+            if (p) {
+                let mult = entry.weight / 100;
+                totals.calories += p.calories * mult;
+                totals.protein += p.protein * mult;
+                totals.fat += p.fat * mult;
+                totals.carbs += p.carbs * mult;
+            }
+        });
+        document.getElementById('total-calories').innerText = Math.round(totals.calories);
+        document.getElementById('total-protein').innerText = totals.protein.toFixed(1);
+        document.getElementById('total-fat').innerText = totals.fat.toFixed(1);
+        document.getElementById('total-carbs').innerText = totals.carbs.toFixed(1);
+        updateWeeklyChart();
+    }
+    function updateWeeklyChart() {
+        let weeklyCals = [];
+        for (let i=0; i<7; i++) {
+            let sum = 0;
+            (DB.nutritionDiary[i] || []).forEach(entry => {
+                let p = DB.nutritionProducts.find(p => p.id === entry.productId);
+                if (p) sum += p.calories * (entry.weight/100);
+            });
+            weeklyCals.push(Math.round(sum));
+        }
+        let ctx = document.getElementById('weekly-calories-chart').getContext('2d');
+        if (nutritionChart) nutritionChart.destroy();
+        nutritionChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'], datasets: [{ label: 'ккал', data: weeklyCals, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.1)', fill: true, tension: 0.3 }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+        });
+    }
+    function openAddFoodModal() {
+        let select = document.getElementById('food-product-select');
+        select.innerHTML = '<option value="">-- Выберите продукт --</option>' + DB.nutritionProducts.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.calories} ккал/100г)</option>`).join('');
+        document.getElementById('food-weight').value = 100;
+        document.getElementById('add-food-modal').classList.remove('hidden');
+    }
+    function closeAddFoodModal() { document.getElementById('add-food-modal').classList.add('hidden'); }
+    function addFoodEntry() {
+        let productId = document.getElementById('food-product-select').value;
+        let weight = parseFloat(document.getElementById('food-weight').value);
+        if (!productId || isNaN(weight) || weight <= 0) { alert("Выберите продукт и укажите вес"); return; }
+        if (!DB.nutritionDiary[nutritionCurrentDay]) DB.nutritionDiary[nutritionCurrentDay] = [];
+        DB.nutritionDiary[nutritionCurrentDay].push({ productId, weight, addedAt: Date.now() });
+        save();
+        closeAddFoodModal();
+        renderNutrition();
+    }
+    function editFoodEntry(day, idx) {
+        let newWeight = prompt("Новый вес (г):", DB.nutritionDiary[day][idx].weight);
+        if (newWeight && !isNaN(parseFloat(newWeight)) && parseFloat(newWeight) > 0) {
+            DB.nutritionDiary[day][idx].weight = parseFloat(newWeight);
+            save();
+            renderNutrition();
+        }
+    }
+    function deleteFoodEntry(day, idx) {
+        if (confirm("Удалить запись?")) {
+            DB.nutritionDiary[day].splice(idx, 1);
+            save();
+            renderNutrition();
+        }
+    }
+    function openAddProductModal() {
+        document.getElementById('new-product-name').value = '';
+        document.getElementById('new-product-calories').value = '';
+        document.getElementById('new-product-protein').value = '';
+        document.getElementById('new-product-fat').value = '';
+        document.getElementById('new-product-carbs').value = '';
+        document.getElementById('add-product-modal').classList.remove('hidden');
+    }
+    function closeAddProductModal() { document.getElementById('add-product-modal').classList.add('hidden'); }
+    function saveNewProduct() {
+        let name = document.getElementById('new-product-name').value.trim();
+        let calories = parseFloat(document.getElementById('new-product-calories').value);
+        let protein = parseFloat(document.getElementById('new-product-protein').value) || 0;
+        let fat = parseFloat(document.getElementById('new-product-fat').value) || 0;
+        let carbs = parseFloat(document.getElementById('new-product-carbs').value) || 0;
+        if (!name || isNaN(calories)) { alert("Заполните название и калории"); return; }
+        DB.nutritionProducts.push({ id: genId(), name, calories, protein, fat, carbs });
+        save();
+        closeAddProductModal();
+        renderNutrition();
+        showToast(`Продукт "${name}" добавлен`);
+    }
+    function copyDayMenu() {
+        let source = parseInt(document.getElementById('copy-source-day').value);
+        let target = parseInt(document.getElementById('copy-target-day').value);
+        if (source === target) { alert("Выберите разные дни"); return; }
+        let sourceEntries = DB.nutritionDiary[source] || [];
+        DB.nutritionDiary[target] = JSON.parse(JSON.stringify(sourceEntries));
+        save();
+        renderNutrition();
+        showToast(`Меню скопировано`);
+    }
+    function exportNutritionData() {
+        let data = { products: DB.nutritionProducts, diary: DB.nutritionDiary };
+        let blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `neroma_nutrition_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+        showToast("Данные питания экспортированы");
+    }
+    function importNutritionData() {
+        let input = document.createElement('input'); input.type = 'file';
+        input.onchange = function(e) {
+            let file = e.target.files[0];
+            let reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    let imported = JSON.parse(ev.target.result);
+                    if (imported.products) DB.nutritionProducts = imported.products;
+                    if (imported.diary) DB.nutritionDiary = imported.diary;
+                    save();
+                    renderNutrition();
+                    showToast("Импорт питания выполнен");
+                } catch(err) { alert("Ошибка импорта"); }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+    document.querySelectorAll('.nutrition-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            nutritionCurrentDay = parseInt(btn.dataset.nutritionDay);
+            renderNutrition();
+        });
+    });
+
+    let currentTaskStatusView='active', currentTaskTypeFilter='all', editingTaskId=null;
+    function renderTasksList() {
+        let search = document.getElementById('tasks-search')?.value.toLowerCase() || '';
+        let filtered = DB.tasks.filter(t => t.status === currentTaskStatusView);
+        if (currentTaskTypeFilter !== 'all') filtered = filtered.filter(t => t.type === currentTaskTypeFilter);
+        filtered = filtered.filter(t => t.text.toLowerCase().includes(search));
+        if (currentTaskStatusView === 'active') filtered.sort((a,b)=>{ if(a.type==='high' && b.type!=='high') return -1; return b.createdAt - a.createdAt; });
+        else filtered.sort((a,b)=>b.updatedAt - a.updatedAt);
+        const container = document.getElementById('list-tasks');
+        if(!filtered.length){ container.innerHTML='<div class="text-center py-10 text-slate-500 text-xs uppercase font-bold">Нет задач</div>'; return; }
+        container.innerHTML = filtered.map(t=>{
+            let typeClass = t.type==='high'?'bg-rose-500/10 border-l-4 border-rose-500':(t.type==='daily'?'bg-blue-500/10 border-l-4 border-blue-500':'bg-white/5');
+            let dateInfo = currentTaskStatusView==='active'?`<div class="text-[9px] text-slate-500 mt-1">🕒 создана: ${new Date(t.createdAt).toLocaleString()}</div>`:(currentTaskStatusView==='done'?`<div class="text-[9px] text-emerald-400 mt-1">✅ выполнена: ${t.completedAt?new Date(t.completedAt).toLocaleString():new Date(t.updatedAt).toLocaleString()}</div>`:`<div class="text-[9px] text-rose-400 mt-1">📦 в архиве: ${t.archivedAt?new Date(t.archivedAt).toLocaleString():new Date(t.updatedAt).toLocaleString()}</div>`);
+            let controls = '';
+            if(currentTaskStatusView==='active') controls = `<button onclick="changeTaskStatus('${t.id}','done')" class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 transition hover:scale-105"><i class="fas fa-check"></i></button><button onclick="editTask('${t.id}')" class="task-edit-btn w-8 h-8 rounded-full surface transition hover:scale-105"><i class="fas fa-pen"></i></button><button onclick="deleteTaskPermanently('${t.id}')" class="w-8 h-8 rounded-full bg-rose-500/10 text-rose-400 transition hover:scale-105"><i class="fas fa-trash"></i></button>`;
+            else if(currentTaskStatusView==='done') controls = `<button onclick="changeTaskStatus('${t.id}','archived')" class="px-2 py-1 rounded-lg bg-violet-500/20 text-violet-400 text-[9px] font-bold">В архив</button><button onclick="changeTaskStatus('${t.id}','active')" class="w-8 h-8 rounded-full surface"><i class="fas fa-undo"></i></button><button onclick="deleteTaskPermanently('${t.id}')" class="w-8 h-8 rounded-full bg-rose-500/10"><i class="fas fa-trash"></i></button>`;
+            else controls = `<button onclick="changeTaskStatus('${t.id}','done')" class="px-2 py-1 rounded-lg surface text-slate-400 text-[9px] font-bold">Вернуть</button><button onclick="deleteTaskPermanently('${t.id}')" class="w-8 h-8 rounded-full bg-rose-500/10"><i class="fas fa-trash"></i></button>`;
+            return `<div class="surface p-4 rounded-2xl flex justify-between items-start gap-2 ${typeClass}"><div class="flex-1"><div class="text-sm font-semibold ${t.status!=='active'?'opacity-50 line-through':''} task-text-multiline">${escapeHtml(t.text)}</div>${dateInfo}</div><div class="flex gap-1">${controls}</div></div>`;
+        }).join('');
+    }
+    function deleteTaskPermanently(id) { if(confirm('Удалить навсегда?')) { DB.tasks = DB.tasks.filter(t=>t.id!==id); save(); } }
+    function editTask(id) { let task = DB.tasks.find(t=>t.id===id); if(task) { editingTaskId=id; document.getElementById('in-task-text').value=task.text; document.getElementById('in-task-type').value=task.type; document.getElementById('in-task-project').value=task.projectId||''; limitLines(document.getElementById('in-task-text')); document.getElementById('btn-task-add').innerText='Сохранить'; window.scrollTo({top:0}); } }
+    function changeTaskStatus(id,newStatus) { let t = DB.tasks.find(x=>x.id===id); if(t) { let now = Date.now(); if(newStatus==='done' && t.status!=='done') { t.completedAt = now; if(t.type==='daily') t.lastCompletedDate = new Date().toISOString().slice(0,10); } if(newStatus==='archived') t.archivedAt = now; if(t.status==='done' && newStatus==='active') t.completedAt = null; if(t.status==='archived') t.archivedAt = null; t.status = newStatus; t.updatedAt = now; save(); } }
+    function addTask() { let text = document.getElementById('in-task-text').value.trim(); if(!text) return; let type = document.getElementById('in-task-type').value; let projectId = document.getElementById('in-task-project').value || null; if(editingTaskId) { let task = DB.tasks.find(t=>t.id===editingTaskId); if(task) { task.text=text; task.type=type; task.projectId=projectId; task.updatedAt=Date.now(); } editingTaskId=null; document.getElementById('btn-task-add').innerText='Создать'; } else { DB.tasks.push({ id: genId(), text, type, status: 'active', createdAt: Date.now(), updatedAt: Date.now(), completedAt: null, archivedAt: null, lastCompletedDate: null, projectId }); } document.getElementById('in-task-text').value=''; document.getElementById('lines-counter').innerText='0 / 20 строк'; save(); }
+    function limitLines(ta) { let lines = ta.value.split('\n'); if(lines.length>20) { ta.value=lines.slice(0,20).join('\n'); lines=ta.value.split('\n'); } document.getElementById('lines-counter').innerText=`${lines.length} / 20 строк`; }
+    function setTaskStatusView(v) { currentTaskStatusView=v; document.querySelectorAll('[id^="btn-status-"]').forEach(btn=>btn.classList.remove('bg-white/10','text-white')); document.getElementById(`btn-status-${v}`).classList.add('bg-white/10','text-white'); renderTasksList(); }
+    function setTaskTypeFilter(f) { currentTaskTypeFilter=f; renderTasksList(); }
+    function clearArchive() { if(confirm('Очистить архив?')) { DB.tasks = DB.tasks.filter(t=>t.status!=='archived'); save(); } }
+
+    let currentMoneyType='expense';
+    function renderMoneyList() { 
+        let q = document.getElementById('search-money')?.value.toLowerCase()||'';
+        let typeFilter = document.getElementById('money-sort-type')?.value||'all';
+        let monthFilter = document.getElementById('money-month-filter')?.value||'all';
+        let filtered = DB.money.filter(m=>m.cat.toLowerCase().includes(q)||Math.abs(m.val).toString().includes(q)||m.date.includes(q));
+        if(typeFilter==='income') filtered=filtered.filter(m=>m.val>0);
+        if(typeFilter==='expense') filtered=filtered.filter(m=>m.val<0);
+        if(monthFilter!=='all') filtered=filtered.filter(m=>m.date.startsWith(monthFilter));
+        filtered.sort((a,b)=>b.ts - a.ts);
+        document.getElementById('list-money').innerHTML = filtered.map(m=>{
+            let amountSpan = `<span class="font-mono font-black ${m.val>0?'text-emerald-400':'text-rose-400'} money-value">${m.val>0?'+':''}${m.val.toLocaleString()} ₽</span>`;
+            if(DB.settings.showHourlyEquivalent){ const rate=DB.settings.hourlyRate || getEffectiveHourlyRate(); if(rate){ let hours=Math.abs(m.val)/rate; amountSpan += `<span class="text-[9px] text-amber-400/80 ml-1"> (${hours.toFixed(1)} ч)</span>`; } }
+            let editBtn = `<button onclick="editMoneyOperation('${m.id}')" class="text-blue-400 text-xs mr-1"><i class="fas fa-edit"></i></button>`;
+            return `<div class="p-3 surface rounded-xl flex justify-between items-center gap-2"><div><p class="text-[11px] font-bold flex items-center gap-2">${escapeHtml(m.cat)}${m.hidden?'<i class="fas fa-eye-slash text-[10px] text-slate-500"></i>':''}${m.projectId?`<span class="text-[9px] bg-violet-500/20 px-1 py-0.5 rounded">${(DB.projects.find(p=>p.id===m.projectId)?.name||'проект')}</span>`:''}</p><p class="text-[9px] text-slate-400">${new Date(m.ts).toLocaleString()}</p></div><div class="flex items-center gap-2">${amountSpan}<div class="flex">${editBtn}<button onclick="deleteMoney('${m.id}')" class="text-slate-500 hover:text-rose-400"><i class="fas fa-times"></i></button></div></div></div>`;
+        }).join('')||'<p class="text-center text-xs text-slate-500 py-6">Нет операций</p>';
+    }
+    function editMoneyOperation(id) {
+        let op = DB.money.find(m => m.id === id);
+        if (!op) return;
+        let newVal = prompt("Новая сумма (₽):", Math.abs(op.val));
+        let newCat = prompt("Категория:", op.cat);
+        let newDate = prompt("Дата (ГГГГ-ММ-ДД):", op.date);
+        let newType = confirm("Изменить тип? OK - Доход, Отмена - Расход");
+        if (newVal !== null && !isNaN(parseFloat(newVal)) && parseFloat(newVal) > 0) {
+            let amount = parseFloat(newVal);
+            op.val = newType ? amount : -amount;
+            if (newCat && newCat.trim()) op.cat = newCat.trim();
+            if (newDate && newDate.match(/^\d{4}-\d{2}-\d{2}$/)) op.date = newDate;
+            op.updatedAt = Date.now();
+            save();
+            showToast("Операция обновлена");
+        }
+    }
+    function updateDynamicCats() { let freq={}; DB.money.forEach(m=>{ if(m.cat?.trim()) freq[m.cat]=(freq[m.cat]||0)+1; }); let top = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,4); document.getElementById('dynamic-cats').innerHTML = top.length ? top.map(([cat])=>`<button onclick="document.getElementById('in-money-cat').value='${cat.replace(/'/g,"\\'")}'" class="surface hover:bg-white/10 py-2 rounded-xl text-[10px] font-bold truncate">${cat}</button>`).join('') : '<span class="text-[10px] text-slate-500 col-span-full text-center">Нет категорий</span>'; }
+    function updateMonthSelect() { let monthsSet = new Set(DB.money.map(m=>m.date.slice(0,7))); let select = document.getElementById('money-month-filter'); if(select) select.innerHTML = '<option value="all">Все месяцы</option>' + Array.from(monthsSet).sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-01').toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</option>`).join(''); }
+    function setMoneyType(type) { currentMoneyType=type; let be=document.getElementById('btn-type-expense'), bi=document.getElementById('btn-type-income'); if(type==='expense'){ be.className='flex-1 py-2 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-400'; bi.className='flex-1 py-2 rounded-lg text-xs font-bold text-slate-400'; } else { be.className='flex-1 py-2 rounded-lg text-xs font-bold text-slate-400'; bi.className='flex-1 py-2 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400'; } }
+    function addMoney() { let val = parseFloat(document.getElementById('in-money-val').value); if(isNaN(val)||val<=0) return; val = currentMoneyType==='expense' ? -Math.abs(val) : Math.abs(val); const hidden = document.getElementById('in-money-hidden').checked; const projectId = document.getElementById('in-money-project').value || null; let customDate = document.getElementById('in-money-datetime').value; let ts = Date.now(), dateStr = new Date().toISOString().slice(0,10); if(customDate) { const parsed = new Date(customDate); if(!isNaN(parsed.getTime())) { ts = parsed.getTime(); dateStr = parsed.toISOString().slice(0,10); } } DB.money.push({ id: genId(), val, cat: document.getElementById('in-money-cat').value || (val>0?'Прочий доход':'Прочий расход'), date: dateStr, ts, hidden, updatedAt: Date.now(), projectId }); document.getElementById('in-money-val').value=''; document.getElementById('in-money-cat').value=''; document.getElementById('in-money-hidden').checked=false; document.getElementById('in-money-datetime').value=''; save(); }
+    function deleteMoney(id) { if(confirm('Удалить операцию?')) { DB.money = DB.money.filter(m=>m.id!==id); save(); } }
+    function exportMoneyCSV() { let filtered = DB.money; const BOM='\uFEFF'; const header='Дата;Время;Категория;Сумма;Тип;Скрытая;Проект\n'; const rows=filtered.map(m=>{ const dateTime=new Date(m.ts).toLocaleString('ru-RU'); const cat=m.cat.replace(/;/g,','); const sum=m.val; const type=m.val>0?'Доход':'Расход'; const hidden=m.hidden?'Да':'Нет'; const projName=m.projectId?(DB.projects.find(p=>p.id===m.projectId)?.name||''):''; return `${dateTime};${cat};${sum};${type};${hidden};${projName}`; }).join('\n'); const csv=BOM+header+rows; const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Neroma_Finance_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(a.href); }
+    function importMoneyCSV(event) { alert("Импорт CSV (упрощён)"); }
+
+    function renderRecurringList() { const container = document.getElementById('recurring-list'); if(!container) return; container.innerHTML = DB.recurring.map(r => `<div class="flex justify-between items-center bg-white/5 p-3 rounded-xl"><div><div class="text-xs font-bold">${escapeHtml(r.name)}</div><div class="text-[9px] text-slate-400">${r.amount} ₽, ${r.day} числа</div></div><button onclick="deleteRecurring('${r.id}')" class="text-rose-400"><i class="fas fa-trash-alt"></i></button></div>`).join('') || '<div class="text-center text-[10px] text-slate-500">Нет регулярных трат</div>'; }
+    function showRecurringForm() { document.getElementById('recurring-modal').classList.remove('hidden'); }
+    function closeRecurringModal() { document.getElementById('recurring-modal').classList.add('hidden'); }
+    function addRecurringExpense() { const name = document.getElementById('recurring-name').value.trim(); const amount = parseFloat(document.getElementById('recurring-amount').value); const day = parseInt(document.getElementById('recurring-day').value); const startMonth = document.getElementById('recurring-start').value; const category = document.getElementById('recurring-category').value.trim() || 'Подписка'; if(!name || isNaN(amount)) return; DB.recurring.push({ id: genId(), name, amount, day, startMonth, category, lastProcessed: null, createdAt: Date.now() }); save(); closeRecurringModal(); }
+    function deleteRecurring(id) { DB.recurring = DB.recurring.filter(r=>r.id!==id); save(); }
+    function processRecurringExpenses() { }
+
+    let selectedSportDate = null, sportViewDate = new Date();
+    function renderSport() { let y = sportViewDate.getFullYear(), m = sportViewDate.getMonth(); document.getElementById('sport-month-year').innerText = new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(sportViewDate); let first = (new Date(y,m,1).getDay()+6)%7, days = new Date(y,m+1,0).getDate(), html = '', done=0,miss=0; for(let i=0;i<first;i++) html+='<div></div>'; for(let d=1;d<=days;d++){ let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, entry=DB.sportHistory.find(h=>h.date===ds), cls='calendar-day', inner=`<span class="text-sm">${d}</span>`, hasDesc=entry?.desc?.trim(); if(entry?.status==='done'){ cls+=' sport-done'; inner=`<span class="text-emerald-400 text-sm font-bold">✓</span> <span>${d}</span>`; done++; } else if(entry?.status==='missed'){ cls+=' sport-missed'; inner=`<span class="text-rose-400 text-sm">✗</span> <span>${d}</span>`; miss++; } else cls+=' bg-white/5'; if(hasDesc) inner+=`<div class="dot-corner" style="background:#c084fc;"></div>`; html+=`<div onclick="openSport('${ds}')" class="${cls}">${inner}</div>`; } document.getElementById('sport-calendar-body').innerHTML = html; document.getElementById('stat-sport-done').innerText = done; document.getElementById('stat-sport-missed').innerText = miss; }
+    function changeSportMonth(v) { if (selectedSportDate) { saveSportDraft(); closeSport(false); } sportViewDate.setMonth(sportViewDate.getMonth()+v); renderSport(); }
+    function openSport(d) { if (selectedSportDate && selectedSportDate !== d) { saveSportDraft(); closeSport(false); } selectedSportDate = d; const entry = DB.sportHistory.find(h => h.date === d); document.getElementById('sport-day-form').classList.remove('hidden'); document.getElementById('sport-date-label').innerHTML = new Date(d).toLocaleDateString('ru-RU'); document.getElementById('in-sport-desc').value = entry ? (entry.desc || '') : ''; renderSport(); }
+    function saveSportDraft() { if (!selectedSportDate) return; const desc = document.getElementById('in-sport-desc')?.value || ''; const existing = DB.sportHistory.find(h => h.date === selectedSportDate); if (existing) { existing.desc = desc; existing.updatedAt = Date.now(); } else if (desc.trim()) { DB.sportHistory.push({ date: selectedSportDate, desc: desc, updatedAt: Date.now() }); } save(); }
+    function saveSport(status) { if (!selectedSportDate) return; const desc = document.getElementById('in-sport-desc').value; DB.sportHistory = DB.sportHistory.filter(h => h.date !== selectedSportDate); DB.sportHistory.push({ date: selectedSportDate, status: status, desc: desc, updatedAt: Date.now() }); save(); closeSport(true); }
+    function resetSportDay() { if (!selectedSportDate) return; DB.sportHistory = DB.sportHistory.filter(h => h.date !== selectedSportDate); document.getElementById('in-sport-desc').value = ''; save(); closeSport(false); }
+    function closeSport(saveDraft) { if (saveDraft && selectedSportDate) saveSportDraft(); selectedSportDate = null; document.getElementById('sport-day-form').classList.add('hidden'); renderSport(); }
+
+    function populateProjectSelects() {
+        const selectors = ['in-task-project', 'in-money-project'];
+        const options = '<option value="">📁 Без проекта</option>' + DB.projects.map(p => `<option value="${p.id}">📂 ${escapeHtml(p.name)}</option>`).join('');
+        selectors.forEach(id => { const sel = document.getElementById(id); if (sel) { const old = sel.value; sel.innerHTML = options; if (old && DB.projects.some(p => p.id === old)) sel.value = old; else sel.value = ''; } });
+    }
+    function openProjectsModal() { renderProjectsList(); document.getElementById('projects-modal').classList.remove('hidden'); }
+    function closeProjectsModal() { document.getElementById('projects-modal').classList.add('hidden'); }
+    function getProjectStats(projectId) { let spent = 0; DB.money.forEach(m => { if (m.projectId === projectId && m.val < 0) spent += Math.abs(m.val); }); const tasks = DB.tasks.filter(t => t.projectId === projectId && t.status !== 'archived').length; return { spent, tasks }; }
+    function renderProjectsList() {
+        const container = document.getElementById('projects-list-container');
+        if (!DB.projects.length) { container.innerHTML = '<div class="col-span-full text-center text-slate-500 py-10">Нет проектов. Создайте первый проект!</div>'; return; }
+        container.innerHTML = DB.projects.map(proj => {
+            const stats = getProjectStats(proj.id);
+            const percent = proj.budget && proj.budget > 0 ? (stats.spent / proj.budget) * 100 : 0;
+            const remainder = proj.budget ? proj.budget - stats.spent : null;
+            return `<div class="project-card surface p-4 rounded-2xl border cursor-pointer hover:border-violet-500" onclick="openProjectDetail('${proj.id}')"><div class="flex justify-between items-start mb-2"><h3 class="font-bold text-base">${escapeHtml(proj.name)}</h3><span class="text-[10px] text-slate-400">${stats.tasks} задач</span></div>${proj.description ? `<p class="text-[11px] text-slate-400 mb-3">${escapeHtml(proj.description)}</p>` : ''}<div class="flex justify-between text-[10px] font-bold mb-1"><span>Потрачено: ${stats.spent.toLocaleString()} ₽</span><span>Бюджет: ${proj.budget ? proj.budget.toLocaleString() : '∞'} ₽</span></div><div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(percent,100)}%"></div></div>${remainder !== null ? `<div class="text-right text-[9px] text-emerald-400 mt-1">Остаток: ${remainder.toLocaleString()} ₽</div>` : ''}</div>`;
+        }).join('');
+    }
+    function showCreateProjectForm() { const name = prompt('Название проекта:'); if (!name) return; const budget = prompt('Бюджет (опционально):'); const desc = prompt('Описание:'); DB.projects.push({ id: genId(), name: name.trim(), budget: budget ? parseFloat(budget) : null, description: desc || '', createdAt: Date.now() }); save(); renderProjectsList(); }
+    let currentProjectId = null;
+    function openProjectDetail(projectId) {
+        currentProjectId = projectId;
+        const proj = DB.projects.find(p => p.id === projectId);
+        if (!proj) return;
+        document.getElementById('project-detail-title').innerText = proj.name;
+        const stats = getProjectStats(projectId);
+        const percent = proj.budget && proj.budget > 0 ? (stats.spent / proj.budget) * 100 : 0;
+        const remainder = proj.budget ? proj.budget - stats.spent : null;
+        const projectTasks = DB.tasks.filter(t => t.projectId === projectId).sort((a,b)=>b.createdAt - a.createdAt);
+        const projectExpenses = DB.money.filter(m => m.projectId === projectId && m.val < 0).sort((a,b)=>b.ts - a.ts);
+        const content = `<div class="bg-white/5 p-4 rounded-2xl"><div class="flex justify-between text-sm font-bold mb-2"><span>Потрачено: ${stats.spent.toLocaleString()} ₽</span><span>Бюджет: ${proj.budget ? proj.budget.toLocaleString() + ' ₽' : 'не задан'}</span></div><div class="progress-bar mb-3"><div class="progress-fill" style="width: ${Math.min(percent,100)}%"></div></div>${remainder !== null ? `<div class="text-right text-emerald-400 text-[11px] font-bold">Остаток: ${remainder.toLocaleString()} ₽</div>` : ''}<p class="text-[11px] text-slate-400 mt-2">${proj.description || 'Без описания'}</p></div><div><h4 class="text-sm font-bold mb-2">Задачи проекта (${projectTasks.length})</h4><div class="space-y-2 max-h-48 overflow-y-auto">${projectTasks.length ? projectTasks.map(t => `<div class="flex justify-between items-center bg-white/5 p-2 rounded-xl"><span class="text-xs ${t.status === 'done' ? 'line-through text-slate-400' : ''}">${escapeHtml(t.text)}</span>${t.status !== 'done' ? `<button onclick="changeTaskStatus('${t.id}','done'); setTimeout(()=>openProjectDetail('${projectId}'),100);" class="text-emerald-400 text-[10px]"><i class="fas fa-check"></i></button>` : `<span class="text-[10px] text-emerald-400">✔</span>`}</div>`).join('') : '<p class="text-[10px] text-slate-500">Нет задач</p>'}</div></div><div><h4 class="text-sm font-bold mb-2">Расходы (${projectExpenses.length})</h4><div class="space-y-2 max-h-48 overflow-y-auto">${projectExpenses.length ? projectExpenses.map(e => `<div class="flex justify-between items-center bg-white/5 p-2 rounded-xl"><span class="text-xs">${escapeHtml(e.cat)}</span><span class="text-xs font-mono text-rose-400 money-value">${Math.abs(e.val).toLocaleString()} ₽</span><span class="text-[9px] text-slate-500">${new Date(e.ts).toLocaleDateString()}</span></div>`).join('') : '<p class="text-[10px] text-slate-500">Нет расходов</p>'}</div></div><div class="flex gap-2 mt-2"><button onclick="quickAddTaskForProject('${projectId}')" class="flex-1 bg-violet-600/30 text-violet-300 py-2 rounded-xl text-[10px] font-bold">+ Задача</button><button onclick="quickAddExpenseForProject('${projectId}')" class="flex-1 bg-rose-600/30 text-rose-300 py-2 rounded-xl text-[10px] font-bold">+ Расход</button></div>`;
+        document.getElementById('project-detail-content').innerHTML = content;
+        document.getElementById('project-detail-modal').classList.remove('hidden');
+    }
+    function closeProjectDetail() { document.getElementById('project-detail-modal').classList.add('hidden'); currentProjectId = null; }
+    function deleteCurrentProject() { if (!currentProjectId) return; if (confirm('Удалить проект?')) { ['tasks','money','cal','anniv'].forEach(store => { DB[store].forEach(item => { if (item.projectId === currentProjectId) item.projectId = null; }); }); DB.projects = DB.projects.filter(p => p.id !== currentProjectId); save(); closeProjectDetail(); renderProjectsList(); if (!document.getElementById('projects-modal').classList.contains('hidden')) renderProjectsList(); } }
+    function quickAddTaskForProject(pid) { const text = prompt('Текст задачи:'); if (!text) return; DB.tasks.push({ id: genId(), text: text.trim(), type: 'medium', status: 'active', createdAt: Date.now(), updatedAt: Date.now(), completedAt: null, archivedAt: null, lastCompletedDate: null, projectId: pid }); save(); openProjectDetail(pid); }
+    function quickAddExpenseForProject(pid) { let amount = parseFloat(prompt('Сумма расхода (₽):')); if (isNaN(amount) || amount <= 0) return; let cat = prompt('Категория:', 'Проект'); DB.money.push({ id: genId(), val: -Math.abs(amount), cat: cat.trim(), date: new Date().toISOString().slice(0,10), ts: Date.now(), hidden: false, updatedAt: Date.now(), projectId: pid }); save(); openProjectDetail(pid); }
+
+    function renderCapsules() { const container = document.getElementById('capsules-list'); if(!container) return; const now = new Date().toISOString().slice(0,10); const future = DB.capsules.filter(c=>c.openDate > now).sort((a,b)=>a.openDate.localeCompare(b.openDate)); const revealed = DB.capsules.filter(c=>c.openDate <= now || c.revealed).sort((a,b)=>b.openDate.localeCompare(a.openDate)); let html=''; if(future.length) { html+=`<div class="mb-4"><div class="text-[10px] font-bold text-slate-400 uppercase mb-2">🔒 Закрытые</div>`; future.forEach(c=>{ html+=`<div class="surface p-4 rounded-xl flex justify-between"><div><div class="text-[10px] text-amber-400">📅 Откроется: ${c.openDate}</div><div class="text-xs text-slate-400 italic">🔒 Сообщение скрыто</div></div><button onclick="deleteCapsule('${c.id}')" class="text-rose-400/70"><i class="fas fa-trash-alt"></i></button></div>`; }); html+=`</div>`; } if(revealed.length) { html+=`<div><div class="text-[10px] font-bold text-slate-400 uppercase mb-2">📜 Открытые</div>`; revealed.forEach(c=>{ html+=`<div class="surface p-4 rounded-xl border-l-4 border-emerald-500"><div class="flex justify-between"><div><div class="text-[9px] text-emerald-400">🗓 Раскрыта: ${c.openDate}</div><div class="text-sm whitespace-pre-wrap break-words">${escapeHtml(c.message)}</div></div><button onclick="deleteCapsule('${c.id}')" class="text-rose-400/70"><i class="fas fa-trash-alt"></i></button></div></div>`; }); html+=`</div>`; } if(future.length===0 && revealed.length===0) html='<div class="text-center text-slate-500 py-10 text-xs">Пока нет ни одной капсулы. Создайте послание в будущее!</div>'; container.innerHTML = html; }
+    function createCapsule() { const msg = document.getElementById('capsule-message').value.trim(); const openDate = document.getElementById('capsule-open-date').value; if(!msg){ alert('Напишите текст'); return; } if(!openDate){ alert('Выберите дату открытия'); return; } const today = new Date().toISOString().slice(0,10); if(openDate <= today){ alert('Дата открытия должна быть в будущем'); return; } DB.capsules.push({ id: genId(), message: msg, openDate, revealed: false, createdAt: Date.now() }); document.getElementById('capsule-message').value=''; document.getElementById('capsule-open-date').value=''; save(); renderCapsules(); }
+    function deleteCapsule(id) { if(confirm('Удалить капсулу?')) { DB.capsules = DB.capsules.filter(c=>c.id!==id); save(); renderCapsules(); } }
+    function checkAndRevealCapsules() { const today = new Date().toISOString().slice(0,10); let revealedAny=false; DB.capsules.forEach(c=>{ if(!c.revealed && c.openDate <= today){ c.revealed=true; c.revealedAt=Date.now(); revealedAny=true; } }); if(revealedAny){ save(); if(currentTab==='capsule') renderCapsules(); showToast("Капсула времени открыта!"); } }
+
+    let unifiedViewDate = new Date(), currentUnifiedDate = null, currentCalendarView = 'month';
+    function getShiftForDate(dateStr) { return DB.workSchedule.find(w => w.date === dateStr); }
+    function formatTime(timeStr) { if(!timeStr) return ''; if(DB.settings.timeFormat==='12h'){ let [h,m]=timeStr.split(':'); let hour=parseInt(h); let ampm=hour>=12?'PM':'AM'; let hour12=hour%12||12; return `${hour12}:${m} ${ampm}`; } return timeStr.slice(0,5); }
+    function getMinutesFromMidnight(timeStr) { if (!timeStr) return 0; let [h,m] = timeStr.split(':'); return parseInt(h)*60 + parseInt(m||0); }
+    
+    function layoutDayEvents(events) {
+        if (!events.length) return [];
+        let sorted = [...events].sort((a,b)=> getMinutesFromMidnight(a.startTime) - getMinutesFromMidnight(b.startTime));
+        let columns = [];
+        let columnEnds = [];
+        let eventColumns = [];
+        for (let ev of sorted) {
+            let start = getMinutesFromMidnight(ev.startTime);
+            let end = getMinutesFromMidnight(ev.endTime) || start + 60;
+            let placed = false;
+            for (let col = 0; col < columnEnds.length; col++) {
+                if (start >= columnEnds[col]) {
+                    eventColumns.push({ col, width: 1 });
+                    columnEnds[col] = end;
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                eventColumns.push({ col: columnEnds.length, width: 1 });
+                columnEnds.push(end);
+            }
+        }
+        let totalCols = columnEnds.length;
+        for (let i = 0; i < sorted.length; i++) {
+            let ev = sorted[i];
+            let col = eventColumns[i].col;
+            let width = 1 / totalCols;
+            let left = col * width;
+            ev._layout = { left: left * 100 + '%', width: width * 100 + '%' };
+        }
+        return sorted;
+    }
+    
+    function renderDayCalendar() {
+        let date = unifiedViewDate;
+        let ds = date.toISOString().slice(0,10);
+        let events = DB.quickEvents.filter(e => e.date === ds && e.startTime).sort((a,b)=> (a.startTime||'00:00').localeCompare(b.startTime||'00:00'));
+        let laidOut = layoutDayEvents(events);
+        let html = `<table class="day-table w-full text-xs"><thead><tr><th class="time-col">Время</th><th class="text-left pl-2">${date.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'})}</th></tr></thead><tbody>`;
+        for (let h=0; h<24; h++) {
+            let hourStart = `${h.toString().padStart(2,'0')}:00`;
+            html += `<tr style="height: 60px;"><td class="time-col text-right pr-2">${formatTime(hourStart)}</td><td class="relative align-top" onclick="openQuickEventModal('${ds}','${hourStart}')" style="position: relative;">`;
+            let activeEvents = laidOut.filter(ev => {
+                let startMin = getMinutesFromMidnight(ev.startTime);
+                let endMin = getMinutesFromMidnight(ev.endTime) || startMin + 60;
+                return (startMin < (h+1)*60 && endMin > h*60);
+            });
+            for (let ev of activeEvents) {
+                let startMin = getMinutesFromMidnight(ev.startTime);
+                let endMin = getMinutesFromMidnight(ev.endTime) || startMin + 60;
+                let topPercent = ((Math.max(startMin, h*60) - h*60) / 60) * 100;
+                let heightPercent = ((Math.min(endMin, (h+1)*60) - Math.max(startMin, h*60)) / 60) * 100;
+                if (heightPercent <= 0) continue;
+                let reminderClass = ev.reminderMinutes>0 ? 'reminder' : '';
+                let left = ev._layout.left;
+                let width = ev._layout.width;
+                html += `<div class="day-event-block ${reminderClass}" style="top: ${topPercent}%; height: ${heightPercent}%; left: ${left}; width: ${width};" onclick="event.stopPropagation(); editQuickEvent('${ev.id}')"><i class="fas fa-calendar-check"></i> ${escapeHtml(ev.title)}</div>`;
+            }
+            html += `</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        document.getElementById('day-calendar-view').innerHTML = html;
+        let dayTable = document.querySelector('.day-table');
+        if (dayTable) { dayTable.style.minWidth = 'auto'; dayTable.style.width = '100%'; }
+    }
+    
+    function setCalendarView(view) {
+        currentCalendarView = view;
+        document.getElementById('view-month-btn').classList.toggle('bg-violet-600/40', view==='month');
+        document.getElementById('view-week-btn').classList.toggle('bg-violet-600/40', view==='week');
+        document.getElementById('view-day-btn').classList.toggle('bg-violet-600/40', view==='day');
+        if(view==='month'){
+            document.getElementById('month-calendar-view').classList.remove('hidden');
+            document.getElementById('week-calendar-view').classList.add('hidden');
+            document.getElementById('day-calendar-view').classList.add('hidden');
+            renderUnifiedCalendar();
+        } else if(view==='week'){
+            document.getElementById('month-calendar-view').classList.add('hidden');
+            document.getElementById('week-calendar-view').classList.remove('hidden');
+            document.getElementById('day-calendar-view').classList.add('hidden');
+            renderWeekCalendar();
+        } else {
+            document.getElementById('month-calendar-view').classList.add('hidden');
+            document.getElementById('week-calendar-view').classList.add('hidden');
+            document.getElementById('day-calendar-view').classList.remove('hidden');
+            renderDayCalendar();
+        }
+    }
+    
+    function openQuickEventModal(date,startTime){
+        document.getElementById('quick-event-date').value=date;
+        document.getElementById('quick-event-start-time').value=startTime;
+        document.getElementById('quick-event-end-time').value='';
+        document.getElementById('quick-event-title').value='';
+        document.getElementById('quick-event-reminder').value='0';
+        document.getElementById('quick-event-modal').classList.remove('hidden');
+    }
+    function saveQuickEvent(){
+        let title=document.getElementById('quick-event-title').value.trim();
+        let date=document.getElementById('quick-event-date').value;
+        let startTime=document.getElementById('quick-event-start-time').value;
+        let endTime=document.getElementById('quick-event-end-time').value;
+        let reminder=parseInt(document.getElementById('quick-event-reminder').value);
+        if(!title||!date) return;
+        DB.quickEvents.push({id:genId(),title,date,startTime,endTime,reminderMinutes:reminder,createdAt:Date.now()});
+        save();
+        closeQuickEventModal();
+        if(currentCalendarView==='week') renderWeekCalendar();
+        else if(currentCalendarView==='day') renderDayCalendar();
+        else renderUnifiedCalendar();
+        showToast(`Событие "${title}" создано`);
+    }
+    function closeQuickEventModal(){ document.getElementById('quick-event-modal').classList.add('hidden'); }
+    function editQuickEvent(id){
+        let ev=DB.quickEvents.find(e=>e.id===id);
+        if(!ev) return;
+        document.getElementById('quick-event-title').value=ev.title;
+        document.getElementById('quick-event-date').value=ev.date;
+        document.getElementById('quick-event-start-time').value=ev.startTime;
+        document.getElementById('quick-event-end-time').value=ev.endTime;
+        document.getElementById('quick-event-reminder').value=ev.reminderMinutes;
+        document.getElementById('quick-event-modal').classList.remove('hidden');
+        let btn=document.querySelector('#quick-event-modal button:last-child');
+        btn.innerText='Сохранить';
+        btn.onclick=()=>{
+            ev.title=document.getElementById('quick-event-title').value.trim();
+            ev.date=document.getElementById('quick-event-date').value;
+            ev.startTime=document.getElementById('quick-event-start-time').value;
+            ev.endTime=document.getElementById('quick-event-end-time').value;
+            ev.reminderMinutes=parseInt(document.getElementById('quick-event-reminder').value);
+            save();
+            closeQuickEventModal();
+            if(currentCalendarView==='week') renderWeekCalendar();
+            else if(currentCalendarView==='day') renderDayCalendar();
+            else renderUnifiedCalendar();
+            showToast('Событие обновлено');
+            btn.innerText='Создать';
+            btn.onclick=saveQuickEvent;
+        };
+    }
+    function renderUnifiedCalendar() { 
+        let y=unifiedViewDate.getFullYear(), m=unifiedViewDate.getMonth(); 
+        document.getElementById('unified-month-year').innerText=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(unifiedViewDate); 
+        let first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate(); 
+        let html='', todayStr=new Date().toISOString().slice(0,10); 
+        for(let i=0;i<first;i++) html+='<div></div>'; 
+        for(let d=1;d<=days;d++){ 
+            let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; 
+            let dm=ds.slice(5); 
+            let hasEvent=DB.cal.some(e=>e.date===ds)||DB.anniv.some(a=>a.dm===dm)||DB.quickEvents.some(e=>e.date===ds); 
+            let dot=hasEvent?'<div class="dot-corner"></div>':''; 
+            let cls='calendar-day'; 
+            let shift=getShiftForDate(ds); 
+            if(shift&&shift.shiftId){ 
+                let template=DB.shiftTemplates.find(t=>t.id===shift.shiftId); 
+                if(template&&template.shortCode==="ВЫХ") cls+=' work-dayoff'; 
+                else if(template) cls+=' work-work'; 
+            } 
+            if(todayStr===ds) cls+=' today'; 
+            if(currentUnifiedDate===ds) cls+=' selected'; 
+            let content=`<span class="text-sm">${d}</span>`; 
+            if(shift&&shift.shiftId){ 
+                let template=DB.shiftTemplates.find(t=>t.id===shift.shiftId); 
+                if(template){ 
+                    content+=`<div class="shift-code">${template.shortCode}</div>`; 
+                    if(template.startTime&&template.endTime) content+=`<div class="shift-time">${formatTime(template.startTime)}-${formatTime(template.endTime)}</div>`; 
+                } 
+            } else { 
+                let dayEvents=DB.quickEvents.filter(e=>e.date===ds); 
+                if(dayEvents.length) content+=`<div class="shift-code">📌${dayEvents.length}</div>`; 
+            } 
+            let notePreview=''; 
+            if(shift&&shift.note){ 
+                let shortNote=shift.note.length>12?shift.note.slice(0,10)+'..':shift.note; 
+                notePreview=`<div class="work-note-preview">${escapeHtml(shortNote)}</div>`; 
+            } 
+            html+=`<div onclick="openUnifiedDay('${ds}')" class="${cls}">${content}${dot}${notePreview}</div>`; 
+        } 
+        document.getElementById('month-calendar-view').innerHTML=html; 
+        updateMonthStats(); 
+    }
+    function renderWeekCalendar() { 
+        let today=new Date(); 
+        let startOfWeek=new Date(today); 
+        let day=today.getDay(); 
+        let diff=day===0?6:day-1; 
+        startOfWeek.setDate(today.getDate()-diff); 
+        let weekDays=[]; 
+        for(let i=0;i<7;i++){ 
+            let d=new Date(startOfWeek); 
+            d.setDate(startOfWeek.getDate()+i); 
+            weekDays.push(d); 
+        } 
+        let hours=[]; 
+        for(let h=0;h<24;h++) hours.push(`${h.toString().padStart(2,'0')}:00`); 
+        let html=`<table class="week-table w-full text-xs"><thead><tr><th class="time-col"></th>`; 
+        weekDays.forEach(d=>{ html+=`<th class="p-1">${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'})}</th>`; }); 
+        html+=`</tr></thead><tbody>`; 
+        hours.forEach(hour=>{ 
+            html+=`<tr><td class="time-col text-right pr-2">${formatTime(hour)}</td>`; 
+            weekDays.forEach(day=>{ 
+                let ds=day.toISOString().slice(0,10); 
+                let events=DB.quickEvents.filter(e=>e.date===ds&&e.startTime===hour); 
+                let shift=getShiftForDate(ds); 
+                let cellContent=''; 
+                if(shift&&shift.shiftId){ 
+                    let template=DB.shiftTemplates.find(t=>t.id===shift.shiftId); 
+                    if(template&&template.startTime===hour) cellContent=`<div class="event-badge"><i class="fas fa-briefcase"></i> ${template.shortCode} ${formatTime(template.startTime)}-${formatTime(template.endTime)}</div>`; 
+                } 
+                events.forEach(ev=>{ 
+                    let reminderClass=ev.reminderMinutes>0?'reminder':''; 
+                    cellContent+=`<div class="event-badge ${reminderClass}" onclick="event.stopPropagation(); editQuickEvent('${ev.id}')"><i class="fas fa-calendar-check"></i> ${escapeHtml(ev.title)}</div>`; 
+                }); 
+                html+=`<td onclick="openQuickEventModal('${ds}','${hour}')" class="align-top">${cellContent}</td>`; 
+            }); 
+            html+=`</tr>`; 
+        }); 
+        html+=`</tbody></table>`; 
+        document.getElementById('week-calendar-view').innerHTML=html; 
+    }
+    function updateMonthStats() { let y=unifiedViewDate.getFullYear(), m=unifiedViewDate.getMonth(); let daysInMonth=new Date(y,m+1,0).getDate(); let totalShifts=0,totalHours=0,totalEarnings=0; for(let d=1;d<=daysInMonth;d++){ let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let shift=getShiftForDate(ds); if(shift&&shift.shiftId){ let template=DB.shiftTemplates.find(t=>t.id===shift.shiftId); if(template&&template.startTime&&template.endTime&&template.shortCode!=="ВЫХ"){ totalShifts++; let start=new Date(`2000-01-01T${template.startTime}`); let end=new Date(`2000-01-01T${template.endTime}`); let hours=(end-start)/3600000; if(hours<0) hours+=24; let netHours=Math.max(0,hours-(template.breakMinutes/60)); totalHours+=netHours; let rate=shift.hourlyRate||template.hourlyRate||0; let multiplier=1; if(template.endTime>="22:00"||template.endTime<"06:00") multiplier=1.2; totalEarnings+=netHours*rate*multiplier; } } } document.getElementById('stat-shifts-count').innerText=totalShifts; document.getElementById('stat-hours-total').innerText=totalHours.toFixed(1); let earningsSpan=document.getElementById('stat-earnings'); earningsSpan.innerHTML=`${Math.round(totalEarnings).toLocaleString()} ₽`; if(DB.settings.incognitoMode) earningsSpan.classList.add('money-value'); else earningsSpan.classList.remove('money-value'); }
+    function openUnifiedDay(dateStr){ currentUnifiedDate=dateStr; document.getElementById('unified-date-label').innerText=new Date(dateStr).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}); let shift=getShiftForDate(dateStr); if(shift&&shift.shiftId){ let template=DB.shiftTemplates.find(t=>t.id===shift.shiftId); if(template){ document.getElementById('shift-start-time').value=template.startTime; document.getElementById('shift-end-time').value=template.endTime; document.getElementById('shift-break-min').value=template.breakMinutes; document.getElementById('shift-hourly-rate').value=shift.hourlyRate||template.hourlyRate; } else { document.getElementById('shift-start-time').value=shift.startTime||''; document.getElementById('shift-end-time').value=shift.endTime||''; document.getElementById('shift-break-min').value=shift.breakMinutes||0; document.getElementById('shift-hourly-rate').value=shift.hourlyRate||0; } document.getElementById('unified-day-note').value=shift.note||''; document.getElementById('smart-alarm-minutes').value=shift.smartAlarmMinutes||0; } else { document.getElementById('shift-start-time').value=''; document.getElementById('shift-end-time').value=''; document.getElementById('shift-break-min').value=0; document.getElementById('shift-hourly-rate').value=''; document.getElementById('unified-day-note').value=''; document.getElementById('smart-alarm-minutes').value=0; } renderShiftTemplatesBadges(); renderUnifiedDayEvents(); document.getElementById('unified-day-form').classList.remove('hidden'); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+    function renderShiftTemplatesBadges(){ const container=document.getElementById('shift-templates-badges'); if(!container) return; container.innerHTML=DB.shiftTemplates.map(t=>`<button onclick="applyShiftTemplate('${t.id}')" class="px-3 py-1 rounded-full text-[10px] font-bold ${t.colorClass||'bg-gray-600'} text-white whitespace-nowrap">${t.shortCode} (${t.name})</button>`).join(''); }
+    function applyShiftTemplate(templateId){ let template=DB.shiftTemplates.find(t=>t.id===templateId); if(template){ document.getElementById('shift-start-time').value=template.startTime; document.getElementById('shift-end-time').value=template.endTime; document.getElementById('shift-break-min').value=template.breakMinutes; document.getElementById('shift-hourly-rate').value=template.hourlyRate; } }
+    function renderUnifiedDayEvents(){ if(!currentUnifiedDate) return; let dm=currentUnifiedDate.slice(5); let events=[...DB.anniv.filter(a=>a.dm===dm).map(x=>({...x,type:'anniv',icon:'⭐'})), ...DB.cal.filter(e=>e.date===currentUnifiedDate).map(x=>({...x,type:'cal',icon:'📌'})), ...DB.quickEvents.filter(e=>e.date===currentUnifiedDate).map(x=>({...x,type:'quick',icon:'📅',reminderIcon:x.reminderMinutes>0?'🔔':''}))]; const container=document.getElementById('unified-day-events'); if(!events.length){ container.innerHTML='<div class="text-center text-[10px] text-slate-500">Нет событий</div>'; return; } container.innerHTML=events.map(ev=>`<div class="flex justify-between items-center bg-white/5 p-2 rounded-xl"><span><span class="text-xs">${ev.icon} ${ev.reminderIcon||''}</span> <span class="text-xs">${escapeHtml(ev.text||ev.title)}</span></span><button onclick="deleteUnifiedEvent('${ev.id}','${ev.type}')" class="text-rose-400 text-xs"><i class="fas fa-times"></i></button></div>`).join(''); }
+    function deleteUnifiedEvent(id,type){ if(confirm('Удалить событие?')){ if(type==='quick') DB.quickEvents=DB.quickEvents.filter(x=>x.id!==id); else DB[type]=DB[type].filter(x=>x.id!==id); save(); renderUnifiedDayEvents(); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); } }
+    function addQuickEventDay(){ let text=document.getElementById('new-event-text').value.trim(); if(!text) return; let yearly=document.getElementById('new-event-yearly').checked; if(yearly) DB.anniv.push({id:genId(),dm:currentUnifiedDate.slice(5),text,updatedAt:Date.now(),projectId:null}); else DB.cal.push({id:genId(),date:currentUnifiedDate,text,updatedAt:Date.now(),projectId:null}); document.getElementById('new-event-text').value=''; document.getElementById('new-event-yearly').checked=false; save(); renderUnifiedDayEvents(); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+    function saveUnifiedDay(){ if(!currentUnifiedDate) return; let startTime=document.getElementById('shift-start-time').value; let endTime=document.getElementById('shift-end-time').value; let breakMin=parseInt(document.getElementById('shift-break-min').value)||0; let hourlyRate=parseFloat(document.getElementById('shift-hourly-rate').value)||0; let note=document.getElementById('unified-day-note').value; let smartAlarm=parseInt(document.getElementById('smart-alarm-minutes').value)||0; let matchedTemplate=DB.shiftTemplates.find(t=>t.startTime===startTime&&t.endTime===endTime&&t.breakMinutes===breakMin); let shiftId=matchedTemplate?matchedTemplate.id:null; DB.workSchedule=DB.workSchedule.filter(w=>w.date!==currentUnifiedDate); if(startTime&&endTime){ DB.workSchedule.push({date:currentUnifiedDate,shiftId,startTime,endTime,breakMinutes:breakMin,hourlyRate,note,smartAlarmMinutes:smartAlarm,updatedAt:Date.now()}); } save(); closeUnifiedDayForm(); }
+    function clearUnifiedDay(){ if(!currentUnifiedDate) return; DB.workSchedule=DB.workSchedule.filter(w=>w.date!==currentUnifiedDate); DB.quickEvents=DB.quickEvents.filter(e=>e.date!==currentUnifiedDate); DB.cal=DB.cal.filter(e=>e.date!==currentUnifiedDate); DB.anniv=DB.anniv.filter(a=>a.dm!==currentUnifiedDate.slice(5)); save(); closeUnifiedDayForm(); }
+    function closeUnifiedDayForm(){ currentUnifiedDate=null; document.getElementById('unified-day-form').classList.add('hidden'); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+    function changeUnifiedMonth(delta){ unifiedViewDate.setMonth(unifiedViewDate.getMonth()+delta); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+    function openClearDataModal(){ document.getElementById('clear-data-modal').classList.remove('hidden'); }
+    function closeClearDataModal(){ document.getElementById('clear-data-modal').classList.add('hidden'); }
+    function performClearData(){ let range=document.getElementById('clear-range').value; let type=document.getElementById('clear-type').value; let datesToClear=[]; let currentDate=unifiedViewDate; if(range==='day'){ if(!currentUnifiedDate){ alert("Сначала выберите день в календаре"); closeClearDataModal(); return; } datesToClear=[currentUnifiedDate]; } else if(range==='week'){ let y=currentDate.getFullYear(),m=currentDate.getMonth(); let firstDayOfMonth=new Date(y,m,1); let lastDayOfMonth=new Date(y,m+1,0); let start=new Date(currentDate); let day=currentDate.getDay(); let diff=day===0?6:day-1; start.setDate(currentDate.getDate()-diff); for(let i=0;i<7;i++){ let d=new Date(start); d.setDate(start.getDate()+i); let ds=d.toISOString().slice(0,10); if(d>=firstDayOfMonth&&d<=lastDayOfMonth) datesToClear.push(ds); } } else if(range==='month'){ let y=currentDate.getFullYear(),m=currentDate.getMonth(); let days=new Date(y,m+1,0).getDate(); for(let d=1;d<=days;d++) datesToClear.push(`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`); } else if(range==='year'){ let y=currentDate.getFullYear(); for(let m=0;m<12;m++){ let days=new Date(y,m+1,0).getDate(); for(let d=1;d<=days;d++) datesToClear.push(`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`); } } if(type==='shifts'||type==='all') DB.workSchedule=DB.workSchedule.filter(w=>!datesToClear.includes(w.date)); if(type==='events'||type==='all'){ DB.cal=DB.cal.filter(e=>!datesToClear.includes(e.date)); DB.anniv=DB.anniv.filter(a=>!datesToClear.some(d=>a.dm===d.slice(5))); DB.quickEvents=DB.quickEvents.filter(e=>!datesToClear.includes(e.date)); } save(); closeClearDataModal(); showToast(`Очищено ${datesToClear.length} дней`); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+
+    function openShiftTemplatesModal(){ renderShiftTemplatesList(); document.getElementById('shift-templates-modal').classList.remove('hidden'); }
+    function closeShiftTemplatesModal(){ document.getElementById('shift-templates-modal').classList.add('hidden'); }
+    function renderShiftTemplatesList(){ const c=document.getElementById('shift-templates-list'); if(c) c.innerHTML=DB.shiftTemplates.map(t=>`<div class="surface p-3 rounded-xl flex justify-between"><div><span class="font-bold">${t.shortCode}</span> - ${t.name}<br><span class="text-[10px]">${t.startTime}—${t.endTime} | перерыв ${t.breakMinutes} мин | ${t.hourlyRate}₽/ч</span></div><div><button onclick="editShiftTemplate('${t.id}')" class="text-blue-400"><i class="fas fa-edit"></i></button><button onclick="deleteShiftTemplate('${t.id}')" class="text-rose-400 ml-2"><i class="fas fa-trash"></i></button></div></div>`).join(''); }
+    function createShiftTemplate(){ let name=prompt("Название"); if(!name) return; let shortCode=prompt("Аббревиатура",name.slice(0,2).toUpperCase()); let startTime=prompt("Начало","09:00"); let endTime=prompt("Конец","18:00"); let breakMin=parseInt(prompt("Перерыв (мин)","60"))||0; let rate=parseFloat(prompt("Ставка (₽/ч)","500"))||0; DB.shiftTemplates.push({id:genId(),name,shortCode,colorClass:"bg-gray-600",startTime,endTime,breakMinutes:breakMin,hourlyRate:rate}); save(); renderShiftTemplatesList(); }
+    function editShiftTemplate(id){ let t=DB.shiftTemplates.find(t=>t.id===id); if(!t) return; let n=prompt("Название",t.name); if(n) t.name=n; let c=prompt("Аббревиатура",t.shortCode); if(c) t.shortCode=c; let s=prompt("Начало",t.startTime); if(s) t.startTime=s; let e=prompt("Конец",t.endTime); if(e) t.endTime=e; let b=parseInt(prompt("Перерыв",t.breakMinutes)); if(!isNaN(b)) t.breakMinutes=b; let r=parseFloat(prompt("Ставка",t.hourlyRate)); if(!isNaN(r)) t.hourlyRate=r; save(); renderShiftTemplatesList(); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+    function deleteShiftTemplate(id){ if(confirm("Удалить шаблон?")){ DB.shiftTemplates=DB.shiftTemplates.filter(t=>t.id!==id); save(); renderShiftTemplatesList(); } }
+    let currentRotationSequence=[];
+    function openRotationsModal(){ renderRotationsList(); document.getElementById('rotations-modal').classList.remove('hidden'); updateRotationBuilderSelect(); }
+    function closeRotationsModal(){ document.getElementById('rotations-modal').classList.add('hidden'); }
+    function updateRotationBuilderSelect(){ let s=document.getElementById('rotation-template-select'); if(s) s.innerHTML='<option value="">-- выбрать --</option>'+DB.shiftTemplates.map(t=>`<option value="${t.id}">${t.shortCode} (${t.name})</option>`).join(''); }
+    function addTemplateToRotation(){ let sel=document.getElementById('rotation-template-select'); let id=sel?.value; if(id){ currentRotationSequence.push(id); renderRotationSequence(); } }
+    function renderRotationSequence(){ let b=document.getElementById('rotation-sequence-builder'); if(b) b.innerHTML=currentRotationSequence.map((id,idx)=>{let t=DB.shiftTemplates.find(t=>t.id===id); return `<span class="bg-violet-600/30 px-2 py-1 rounded-full text-[10px] flex gap-1">${t?t.shortCode:id}<button onclick="removeFromRotation(${idx})" class="text-rose-300">&times;</button></span>`;}).join('')||'<span class="text-[10px] text-slate-500">Пусто</span>'; }
+    function removeFromRotation(idx){ currentRotationSequence.splice(idx,1); renderRotationSequence(); }
+    function quickRotation(type){ if(type==='2/2'){ let workId=DB.shiftTemplates.find(t=>t.shortCode!=="ВЫХ")?.id; let dayoffId=DB.shiftTemplates.find(t=>t.shortCode==="ВЫХ")?.id; if(workId&&dayoffId) currentRotationSequence=[workId,workId,dayoffId,dayoffId]; } else if(type==='День/Ночь/Отсыпной/Выходной'){ let dayId=DB.shiftTemplates.find(t=>t.name==="Дневная")?.id; let nightId=DB.shiftTemplates.find(t=>t.name==="Ночная")?.id; let dayoffId=DB.shiftTemplates.find(t=>t.shortCode==="ВЫХ")?.id; if(dayId&&nightId&&dayoffId) currentRotationSequence=[dayId,nightId,dayoffId,dayoffId]; } else if(type==='Сутки через трое'){ let workId=DB.shiftTemplates.find(t=>t.shortCode!=="ВЫХ")?.id; let dayoffId=DB.shiftTemplates.find(t=>t.shortCode==="ВЫХ")?.id; if(workId&&dayoffId) currentRotationSequence=[workId,dayoffId,dayoffId,dayoffId]; } renderRotationSequence(); }
+    function applyRotation(){ let name=document.getElementById('rotation-name')?.value.trim(); if(!name){ alert("Введите название"); return; } if(currentRotationSequence.length===0){ alert("Добавьте шаблоны"); return; } let startDate=document.getElementById('rotation-start-date')?.value; if(!startDate){ alert("Выберите дату"); return; } let periodMonths=parseInt(document.getElementById('rotation-period')?.value||'1'); let start=new Date(startDate); let end=new Date(start); end.setMonth(end.getMonth()+periodMonths); let current=new Date(start); let idx=0; while(current<=end){ let ds=current.toISOString().slice(0,10); let templateId=currentRotationSequence[idx%currentRotationSequence.length]; let t=DB.shiftTemplates.find(t=>t.id===templateId); if(t){ DB.workSchedule=DB.workSchedule.filter(w=>w.date!==ds); DB.workSchedule.push({date:ds,shiftId:templateId,startTime:t.startTime,endTime:t.endTime,breakMinutes:t.breakMinutes,hourlyRate:t.hourlyRate,note:"",updatedAt:Date.now()}); } current.setDate(current.getDate()+1); idx++; } DB.rotations.push({id:genId(),name,pattern:[...currentRotationSequence],createdAt:Date.now()}); save(); renderRotationsList(); if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); alert(`Ротация "${name}" применена`); }
+    function renderRotationsList(){ const c=document.getElementById('rotations-list'); if(c) c.innerHTML=DB.rotations.map(r=>`<div class="surface p-3 rounded-xl flex justify-between"><div><span class="font-bold">${escapeHtml(r.name)}</span><br><span class="text-[9px]">${r.pattern.map(id=>DB.shiftTemplates.find(t=>t.id===id)?.shortCode||'?').join(' → ')}</span></div><button onclick="deleteRotation('${r.id}')" class="text-rose-400"><i class="fas fa-trash"></i></button></div>`).join('')||'<div class="text-center text-slate-500">Нет ротаций</div>'; }
+    function deleteRotation(id){ DB.rotations=DB.rotations.filter(r=>r.id!==id); save(); renderRotationsList(); }
+
+    function openShareModal(){ document.getElementById('share-modal').classList.remove('hidden'); document.getElementById('public-link-container').classList.add('hidden'); }
+    function closeShareModal(){ document.getElementById('share-modal').classList.add('hidden'); }
+    function exportToPDF(){ window.print(); closeShareModal(); }
+    function exportToICS(){ let events=[]; let y=unifiedViewDate.getFullYear(), m=unifiedViewDate.getMonth(); let startDate=new Date(y,m,1); let endDate=new Date(y,m+1,0); for(let d=new Date(startDate); d<=endDate; d.setDate(d.getDate()+1)){ let ds=d.toISOString().slice(0,10); let shift=getShiftForDate(ds); if(shift&&shift.shiftId){ let t=DB.shiftTemplates.find(t=>t.id===shift.shiftId); if(t&&t.startTime&&t.endTime){ let startDT=new Date(`${ds}T${t.startTime}:00`); let endDT=new Date(`${ds}T${t.endTime}:00`); if(endDT<startDT) endDT.setDate(endDT.getDate()+1); events.push({summary:`${t.name} смена`,start:startDT,end:endDT,description:shift.note||''}); } } DB.quickEvents.filter(e=>e.date===ds).forEach(ev=>{ let startDT=new Date(`${ds}T${ev.startTime||'09:00'}:00`); let endDT=new Date(`${ds}T${ev.endTime||(ev.startTime?(parseInt(ev.startTime.split(':')[0])+1).toString().padStart(2,'0')+':00':'10:00')}:00`); if(endDT<startDT) endDT.setDate(endDT.getDate()+1); events.push({summary:ev.title,start:startDT,end:endDT,description:`Напоминание за ${ev.reminderMinutes} мин`}); }); } let ics="BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Neroma//EN\n"; events.forEach(ev=>{ ics+="BEGIN:VEVENT\n"; ics+=`SUMMARY:${escapeHtml(ev.summary)}\n`; ics+=`DTSTART:${ev.start.toISOString().replace(/[-:]/g,'').split('.')[0]}Z\n`; ics+=`DTEND:${ev.end.toISOString().replace(/[-:]/g,'').split('.')[0]}Z\n`; if(ev.description) ics+=`DESCRIPTION:${escapeHtml(ev.description)}\n`; ics+="END:VEVENT\n"; }); ics+="END:VCALENDAR"; let blob=new Blob([ics],{type:'text/calendar'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Neroma_${y}-${String(m+1).padStart(2,'0')}.ics`; a.click(); URL.revokeObjectURL(a.href); closeShareModal(); showToast("Экспорт iCalendar готов"); }
+    function generatePublicLink(){ if(!DB.settings.publicToken) DB.settings.publicToken=Math.random().toString(36).substring(2,15)+Math.random().toString(36).substring(2,15); save(); let url=`${window.location.origin}${window.location.pathname}?share=${DB.settings.publicToken}`; document.getElementById('public-link-input').value=url; document.getElementById('public-link-container').classList.remove('hidden'); showToast("Публичная ссылка создана"); }
+    function copyPublicLink(){ let input=document.getElementById('public-link-input'); input.select(); document.execCommand('copy'); showToast("Ссылка скопирована"); }
+    if(window.location.search.includes('share=')){ let token=new URLSearchParams(window.location.search).get('share'); if(token===DB.settings.publicToken) setTimeout(()=>alert("Публичный просмотр календаря. Только чтение."),500); }
+
+    function getEffectiveHourlyRate() {
+        if (DB.settings.rateMode === 'manual') return DB.settings.hourlyRate || 0;
+        const days = DB.settings.autoRateDays;
+        const cutoff = Date.now() - days * 86400000;
+        let totalIncome = 0, daysWithIncome = new Set();
+        DB.money.forEach(m => { if (m.val > 0 && m.ts >= cutoff && !m.hidden) { totalIncome += m.val; daysWithIncome.add(m.date); } });
+        const distinctDays = daysWithIncome.size;
+        if (distinctDays === 0) return 0;
+        return (totalIncome / distinctDays) / DB.settings.workHoursPerDay;
+    }
+    function updateAutoRateInfo() {
+        const infoSpan = document.getElementById('auto-rate-info');
+        if (!infoSpan) return;
+        const rate = getEffectiveHourlyRate();
+        if (DB.settings.rateMode === 'auto') infoSpan.innerHTML = rate > 0 ? `Рассчитанная ставка: ${rate.toFixed(0)} ₽/ч (за ${DB.settings.autoRateDays} дн.)` : `Недостаточно доходов за ${DB.settings.autoRateDays} дней.`;
+        else infoSpan.innerHTML = `Ручная ставка: ${DB.settings.hourlyRate ? DB.settings.hourlyRate + ' ₽/ч' : 'не задана'}`;
+    }
+    function updateRateModeUI() {
+        const isAuto = DB.settings.rateMode === 'auto';
+        document.getElementById('rate-mode-auto').classList.toggle('bg-violet-600/30', isAuto);
+        document.getElementById('rate-mode-manual').classList.toggle('bg-violet-600/30', !isAuto);
+        document.getElementById('auto-rate-settings').classList.toggle('hidden', !isAuto);
+        document.getElementById('manual-rate-settings').classList.toggle('hidden', isAuto);
+        if (isAuto) { document.getElementById('auto-rate-days').value = DB.settings.autoRateDays; document.getElementById('work-hours-per-day').value = DB.settings.workHoursPerDay; }
+        else { document.getElementById('manual-hourly-rate-input').value = DB.settings.hourlyRate || ''; }
+        updateAutoRateInfo();
+    }
+    function setRateMode(mode) {
+        DB.settings.rateMode = mode;
+        if (mode === 'auto') { DB.settings.autoRateDays = parseInt(document.getElementById('auto-rate-days').value) || 30; DB.settings.workHoursPerDay = parseFloat(document.getElementById('work-hours-per-day').value) || 8; }
+        else { const val = parseFloat(document.getElementById('manual-hourly-rate-input').value); if (!isNaN(val) && val > 0) DB.settings.hourlyRate = val; }
+        save();
+        if (currentTab === 'money') renderMoneyList();
+    }
+    document.getElementById('rate-mode-auto')?.addEventListener('click', () => setRateMode('auto'));
+    document.getElementById('rate-mode-manual')?.addEventListener('click', () => setRateMode('manual'));
+    document.getElementById('auto-rate-days')?.addEventListener('change', () => { if (DB.settings.rateMode === 'auto') setRateMode('auto'); });
+    document.getElementById('work-hours-per-day')?.addEventListener('change', () => { if (DB.settings.rateMode === 'auto') setRateMode('auto'); });
+    document.getElementById('manual-hourly-rate-input')?.addEventListener('change', () => { if (DB.settings.rateMode === 'manual') setRateMode('manual'); });
+    function setUIScale(scale) { DB.settings.uiScale = scale; save(); document.body.classList.remove('ui-scale-small','ui-scale-medium','ui-scale-large'); document.body.classList.add(`ui-scale-${scale}`); updateScaleButtons(); }
+    function updateScaleButtons() { ['small','medium','large'].forEach(s=>{ let btn=document.getElementById(`scale-${s}-btn`); if(btn) btn.classList.toggle('bg-violet-600/30', DB.settings.uiScale===s); }); }
+    function toggleTheme(checked) { DB.settings.theme = checked ? 'light' : 'dark'; applyStoredTheme(); save(); }
+    function applyStoredTheme() { if(DB.settings.theme==='light') document.body.classList.add('light-mode'); else document.body.classList.remove('light-mode'); document.getElementById('theme-switch').checked = DB.settings.theme==='light'; }
+    function toggleIncognito(checked) { DB.settings.incognitoMode = checked; save(); applyIncognitoFromSettings(); }
+    function applyIncognitoFromSettings() { if(DB.settings.incognitoMode) document.body.classList.add('incognito'); else document.body.classList.remove('incognito'); document.getElementById('incognito-switch').checked = DB.settings.incognitoMode; }
+    function setTimeFormat(format) { DB.settings.timeFormat = format; save(); updateTimeFormatButtons(); }
+    function updateTimeFormatButtons() { document.getElementById('format-24h-btn')?.classList.toggle('bg-violet-600/30', DB.settings.timeFormat==='24h'); document.getElementById('format-12h-btn')?.classList.toggle('bg-violet-600/30', DB.settings.timeFormat==='12h'); }
+    function applyManualTime() { alert("Ручное время не используется в этой версии"); }
+    function toggleManualTime(checked) { document.getElementById('manual-time-settings').classList.toggle('hidden', !checked); }
+    function openSettings() { document.getElementById('settings-modal').classList.remove('hidden'); updateScaleButtons(); updateTimeFormatButtons(); updateRateModeUI(); }
+    function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function openHelpGuide() { document.getElementById('help-guide-modal').classList.remove('hidden'); }
+    function closeHelpGuide() { document.getElementById('help-guide-modal').classList.add('hidden'); }
+    function openMenuModal() { document.getElementById('menu-modal').classList.remove('hidden'); }
+    function closeMenuModal() { document.getElementById('menu-modal').classList.add('hidden'); }
+    function exportData() { let b = new Blob([JSON.stringify(DB)],{type:'application/json'}); let a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`Neroma_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+    function importAndMerge(e) { let r = new FileReader(); r.onload = () => { try { let imp = JSON.parse(r.result); Object.assign(DB, imp); save(); alert("Данные объединены"); location.reload(); } catch(err){ alert('Ошибка импорта'); } }; r.readAsText(e.target.files[0]); e.target.value=''; }
+    function applyAutoArchive() { const days=parseInt(document.getElementById('auto-archive-days').value); if(!confirm(`Заархивировать задачи старше ${days} дней?`)) return; const threshold=Date.now()-days*86400000; let c=0; DB.tasks.forEach(t=>{ if(t.status==='active' && t.createdAt < threshold){ t.status='archived'; t.archivedAt=Date.now(); c++; } }); if(c){ save(); alert(`Заархивировано задач: ${c}`); } else alert('Нет подходящих задач.'); }
+    function emergencyReset() { if(document.getElementById('reset-word').value.trim()==='NeromaRESET'){ localStorage.removeItem('Neroma_BD'); location.reload(); } else alert('Неверное слово'); }
+    function toggleHourlyEquivalent() { DB.settings.showHourlyEquivalent=!DB.settings.showHourlyEquivalent; save(); if(currentTab==='money') renderMoneyList(); updateHourlyToggleUI(); }
+    function updateHourlyToggleUI() { let btn=document.getElementById('toggle-hourly-btn'), lbl=document.getElementById('hourly-toggle-label'); if(btn) DB.settings.showHourlyEquivalent? (btn.classList.add('bg-amber-500/40','text-amber-300'), lbl.innerHTML='⏱ Скрыть часы') : (btn.classList.remove('bg-amber-500/40','text-amber-300'), lbl.innerHTML='⏱ Показать в часах'); }
+
+    let mainChart=null;
+    function renderAll() {
+        if(currentTab==='tasks') renderTasksList();
+        if(currentTab==='money') { renderMoneyList(); updateDynamicCats(); updateMonthSelect(); }
+        if(currentTab==='unified_calendar') { if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+        if(currentTab==='sport') renderSport();
+        if(currentTab==='capsule') { checkAndRevealCapsules(); renderCapsules(); }
+        if(currentTab==='nutrition') renderNutrition();
+        processRecurringExpenses();
+        let totalInc=0,totalExp=0;
+        DB.money.forEach(m=>{ if(m.hidden) return; if(m.val>0) totalInc+=m.val; else totalExp+=-m.val; });
+        let bal=totalInc-totalExp;
+        document.getElementById('dash-balance').innerHTML=`<span class="money-value">${bal.toLocaleString()} ₽</span>`;
+        document.getElementById('dash-income').innerHTML=`<span class="money-value">${totalInc.toLocaleString()} ₽</span>`;
+        document.getElementById('dash-expense').innerHTML=`<span class="money-value">${totalExp.toLocaleString()} ₽</span>`;
+        if(mainChart) mainChart.destroy();
+        let ctx=document.getElementById('dashChart').getContext('2d');
+        mainChart=new Chart(ctx,{type:'doughnut',data:{labels:['Доходы','Расходы'],datasets:[{data:[totalInc,totalExp],backgroundColor:['#10b981','#f43f5e'],borderWidth:0}]},options:{responsive:true,cutout:'65%',plugins:{legend:{display:false}}}});
+        let urgent=DB.tasks.filter(t=>t.status==='active'&&t.type==='high');
+        document.getElementById('dash-task-count').innerText=urgent.length+' / '+DB.tasks.filter(t=>t.status==='active').length;
+        document.getElementById('dash-tasks-list').innerHTML=urgent.length?urgent.slice(0,4).map(t=>`<div class="bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl flex gap-2"><i class="fas fa-fire text-rose-500"></i><div class="text-xs font-bold">${escapeHtml(t.text)}</div></div>`).join(''):'<p class="text-center text-[10px] text-slate-500">Нет срочных задач</p>';
+        let weekHtml='', today=new Date(), dow=today.getDay(), start=new Date(today); start.setDate(today.getDate()-(dow===0?6:dow-1)); let weekDays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']; for(let i=0;i<7;i++){ let cur=new Date(start); cur.setDate(start.getDate()+i); let ds=cur.toISOString().slice(0,10); let entry=DB.sportHistory.find(h=>h.date===ds); let bg='bg-white/5', icon=''; if(entry && entry.status==='done'){ bg='bg-emerald-500/40'; icon='✓'; } else if(entry && entry.status==='missed'){ bg='bg-rose-500/30'; icon='✗'; } weekHtml+=`<div class="flex flex-col items-center w-10"><span class="text-[9px] text-slate-400">${weekDays[i]}</span><div class="w-10 h-10 rounded-lg ${bg} flex items-center justify-center text-[12px] font-black">${icon||cur.getDate()}</div></div>`; } document.getElementById('dash-sport-grid').innerHTML=weekHtml;
+        let tomorrow=new Date(today); tomorrow.setDate(tomorrow.getDate()+1); 
+        let tmr=tomorrow.toISOString().slice(0,10); 
+        let td=today.toISOString().slice(0,10); 
+        let nearEvents = [
+            ...DB.cal.filter(e => e.date === td || e.date === tmr),
+            ...DB.anniv.filter(a => a.dm === td.slice(5) || a.dm === tmr.slice(5)),
+            ...DB.quickEvents.filter(e => e.date === td || e.date === tmr)
+        ];
+        document.getElementById('dash-events-list').innerHTML = nearEvents.length 
+            ? nearEvents.map(e => `<div class="text-xs font-bold bg-blue-500/10 p-3 rounded-xl border border-blue-500/20">${escapeHtml(e.text || e.title)}</div>`).join('')
+            : '<p class="text-[10px] text-slate-500">Нет событий</p>';
+        let nextWork=DB.workSchedule.find(w=>w.date>=new Date().toISOString().slice(0,10));
+        document.getElementById('next-work-day-info').innerHTML=nextWork?`📅 ${nextWork.date}`:'Нет рабочих дней';
+        let dashProjects=document.getElementById('dash-projects-list');
+        if(DB.projects.length){ dashProjects.innerHTML=DB.projects.slice(0,3).map(p=>`<div class="bg-white/5 p-3 rounded-xl cursor-pointer" onclick="openProjectDetail('${p.id}')">${escapeHtml(p.name)}</div>`).join(''); } else { dashProjects.innerHTML='<p class="text-[10px] text-slate-500 text-center">Нет проектов. Создайте в меню проектов.</p>'; }
+        renderTodayTransactions();
+    }
+    function renderTodayTransactions() { let today=new Date().toISOString().slice(0,10); let todayOps=DB.money.filter(m=>m.date===today&&!m.hidden).sort((a,b)=>b.ts-a.ts); document.getElementById('today-list').innerHTML=todayOps.map(m=>`<div class="flex justify-between text-[10px] py-1 border-b border-white/10"><span class="truncate max-w-[100px]">${m.cat}</span><span class="font-mono ${m.val>0?'text-emerald-400':'text-rose-400'} money-value">${m.val>0?'+':''}${m.val.toLocaleString()} ₽</span><span class="text-slate-500">${new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="text-slate-500 text-center">Нет операций сегодня</div>'; }
+
+    let currentTab='main';
+    function switchTab(id) {
+        if(currentTab==='sport' && selectedSportDate){ closeSport(true); }
+        currentTab=id;
+        document.querySelectorAll('.tab-pane').forEach(p=>{ p.classList.remove('active'); p.style.display='none'; });
+        const pane=document.getElementById('pane-'+id);
+        if(pane){ pane.style.display='block'; setTimeout(()=>pane.classList.add('active'),10); }
+        if(id==='unified_calendar') { if(currentCalendarView==='month') renderUnifiedCalendar(); else if(currentCalendarView==='week') renderWeekCalendar(); else renderDayCalendar(); }
+        if(id==='sport') renderSport();
+        if(id==='tasks') renderTasksList();
+        if(id==='capsule') { checkAndRevealCapsules(); renderCapsules(); }
+        if(id==='money') { renderMoneyList(); updateDynamicCats(); updateMonthSelect(); }
+        if(id==='nutrition') renderNutrition();
+        renderAll();
+        window.scrollTo({top:0});
+        closeMenuModal();
+    }
+    // Исправленный обработчик для кнопок меню (гарантированное закрытие в Telegram)
+    document.querySelectorAll('.menu-nav-btn').forEach(btn => {
+        const handler = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const tabId = btn.dataset.tab;
+            if (tabId) {
+                switchTab(tabId);
+                setTimeout(() => {
+                    closeMenuModal();
+                }, 20);
+            }
+        };
+        btn.addEventListener('click', handler);
+        btn.addEventListener('touchstart', handler);
+    });
+    document.getElementById('create-capsule-btn')?.addEventListener('click',createCapsule);
+    document.getElementById('capsule-help-btn')?.addEventListener('click',()=>document.getElementById('capsule-help-modal').classList.remove('hidden'));
+
+    function updateClock() { document.getElementById('system-clock').innerText = new Date().toLocaleString('ru-RU', {weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
+    function init() {
+        applyStoredTheme();
+        applyIncognitoFromSettings();
+        updateScaleButtons();
+        updateTimeFormatButtons();
+        updateRateModeUI();
+        switchTab('main');
+        setInterval(updateClock,1000);
+        updateClock();
+        populateProjectSelects();
+        updateHourlyToggleUI();
+        renderRecurringList();
+        setCalendarView('month');
+        renderNutrition();
+    }
+    init();
+</script>
+</body>
+</html>
